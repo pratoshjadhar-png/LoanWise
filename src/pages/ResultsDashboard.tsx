@@ -19,6 +19,7 @@ import { AIRecommendation } from '../components/results/AIRecommendation';
 import { LoanlyFitScore } from '../components/results/LoanlyFitScore';
 import { HiddenCostDetector } from '../components/results/HiddenCostDetector';
 import { AmortizationRadiograph } from '../components/results/AmortizationRadiograph';
+import { LoanHealthCheckup } from '../components/results/LoanHealthCheckup';
 import { RefinanceAnalyzer } from '../components/results/RefinanceAnalyzer';
 import { LoanScanner } from '../components/scanner/LoanScanner';
 import {
@@ -313,6 +314,11 @@ KEY QUESTIONS & CHALLENGES:
         <AffordabilityDial
           result={calculateAffordability(profile, breakdown.emi)}
         />
+      </Section>
+
+      {/* ── Section 2.A.2: Loan Health Check-up & Sparkline Drift ── */}
+      <Section id="health-checkup" dim>
+        <LoanHealthCheckup profile={profile} emi={breakdown.emi} />
       </Section>
 
       {/* ── Section 2.A.1: Amortization Radiograph (Ledger / Film Burn-down) ── */}

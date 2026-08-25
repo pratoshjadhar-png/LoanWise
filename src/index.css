@@ -379,3 +379,25 @@ input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 2px 
 .bottom-sheet {
   animation: sheet-up 0.4s var(--ease-expo) forwards;
 }
+
+/* ─── Print Radiograph Styles ────────────────────────────── */
+@media print {
+  header, footer, button, .btn-signal, .btn-paper, .btn-ink {
+    display: none !important;
+  }
+  body {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+  }
+  section {
+    padding: 24px 0 !important;
+    break-inside: avoid;
+    border-top: 1px solid #CCCCCC !important;
+  }
+  .film-inset {
+    background: #1C1B17 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+

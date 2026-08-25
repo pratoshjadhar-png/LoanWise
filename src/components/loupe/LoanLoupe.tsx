@@ -4,6 +4,7 @@
  * Outside: plain EMI in ledger style.
  * Inside the lens: film-style true cost breakdown with smooth fluid crossfades.
  * Used in exactly TWO places: landing hero + comparison screen.
+ * Full keyboard accessibility + ARIA slider semantics.
  */
 
 import { useRef, useState, useCallback, useEffect } from 'react';
@@ -103,6 +104,22 @@ export function LoanLoupe({ slotA, slotB, loupeDiameter = 168, className = '' }:
     }
   };
 
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      setLoupePct((p) => Math.max(0.08, p - 0.05));
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      setLoupePct((p) => Math.min(0.92, p + 0.05));
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      setLoupePct(0.08);
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      setLoupePct(0.92);
+    }
+  };
+
   const r = loupeDiameter / 2;
   const stripHeight = 120;
   const loupeTop = (stripHeight - loupeDiameter) / 2;
@@ -114,17 +131,26 @@ export function LoanLoupe({ slotA, slotB, loupeDiameter = 168, className = '' }:
       {/* Instruction */}
       <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 12 }}>
         <span style={{ fontFamily: 'IBM Plex Mono', fontSize: 10, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--color-charcoal)' }}>
-          ← DRAG TO INSPECT →
+          ← DRAG OR USE ARROW KEYS TO INSPECT →
         </span>
       </div>
 
       {/* Strip */}
       <div
         ref={stripRef}
+        tabIndex={0}
+        role="slider"
+        aria-label="Interactive Loan Loupe Comparator"
+        aria-valuemin={8}
+        aria-valuemax={92}
+        aria-valuenow={Math.round(loupePct * 100)}
+        aria-valuetext={`Inspecting ${activeSlot.label} — True Cost: ${INR(activeSlot.breakdown.trueCost)}, Monthly EMI: ${INR(activeSlot.emi)}`}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
+        onKeyDown={handleKeyDown}
+        className="focus:outline-none focus:ring-2 focus:ring-signal focus:ring-offset-2"
         style={{
           position: 'relative',
           height: stripHeight,
@@ -239,10 +265,12 @@ export function LoanLoupe({ slotA, slotB, loupeDiameter = 168, className = '' }:
       {/* Loupe position indicator dots */}
       <div style={{ display: 'flex', justifyContent: 'center', gap: 4, marginTop: 8 }}>
         {[0.2, 0.4, 0.5, 0.6, 0.8].map((p) => (
-          <div
+          <button
             key={p}
+            onClick={() => setLoupePct(p)}
+            aria-label={`Position loupe at ${Math.round(p * 100)}%`}
             style={{
-              width: 4, height: 4, borderRadius: '50%',
+              width: 6, height: 6, borderRadius: '50%', border: 'none', padding: 0, cursor: 'pointer',
               background: Math.abs(loupePct - p) < 0.12 ? 'var(--color-ink)' : 'var(--color-hairline)',
               transition: 'background 0.25s cubic-bezier(0.16,1,0.3,1)',
             }}

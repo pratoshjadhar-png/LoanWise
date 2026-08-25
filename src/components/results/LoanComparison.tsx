@@ -1,9 +1,9 @@
 /**
  * LoanComparison — Two loan strips + LoanLoupe (its second and final home).
- * Below: static accessibility ledger table.
+ * Below: 3-Way static accessible ledger matrix (Section 2.B.4).
  */
 
-
+import { useState } from 'react';
 import { LoanLoupe } from '../loupe/LoanLoupe';
 import type { LoanEntry } from '../../store/appStore';
 
@@ -17,37 +17,66 @@ interface LoanComparisonProps {
 }
 
 const ROWS = [
-  { key: 'principal',          label: 'Loan Amount' },
-  { key: 'emi',                label: 'Monthly EMI' },
-  { key: 'totalInterest',      label: 'Total Interest' },
-  { key: 'processingFee',      label: 'Processing Fee' },
-  { key: 'trueCost',           label: 'True Cost' },
-  { key: 'costAbovePrincipal', label: 'Cost Above Principal' },
+  { key: 'principal', label: 'Loan Principal', format: INR },
+  { key: 'emi', label: 'Monthly EMI', format: INR },
+  { key: 'totalInterest', label: 'Total Interest', format: INR },
+  { key: 'processingFee', label: 'Processing Fee', format: INR },
+  { key: 'trueCost', label: 'True Cost', format: INR },
+  { key: 'costAbovePrincipal', label: 'Cost Above Principal', format: INR },
 ];
 
 export function LoanComparison({ loans, selectedIndex = 0, onSelectLoan }: LoanComparisonProps) {
-  const loanA = loans[0];
-  const loanB = loans[1] || loans[0];
+  const [loupeIndexA, setLoupeIndexA] = useState(0);
+  const [loupeIndexB, setLoupeIndexB] = useState(1);
 
-  const isBetterA = (key: string) => {
-    const a = (loanA.breakdown as Record<string,number> | undefined)?.[key] ?? 0;
-    const b = (loanB.breakdown as Record<string,number> | undefined)?.[key] ?? 0;
-    if (a === b) return null;
-    return a < b ? 'A' : 'B';
+  const loanA = loans[loupeIndexA] || loans[0];
+  const loanB = loans[loupeIndexB] || loans[1] || loans[0];
+
+  const handleToggleLoupeLender = (idx: number) => {
+    if (idx === loupeIndexA) return;
+    if (idx === loupeIndexB) {
+      setLoupeIndexB(loupeIndexA);
+      setLoupeIndexA(idx);
+    } else {
+      setLoupeIndexB(idx);
+    }
   };
 
   return (
     <div>
-      <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 24 }}>
-        <p className="label-xs">LOAN COMPARISON</p>
-        <p style={{ fontFamily: 'IBM Plex Mono', fontSize: 11, color: 'var(--color-charcoal)' }}>
-          Drag the lens to inspect
-        </p>
+      <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 20 }}>
+        <div>
+          <p className="label-xs mb-1">LOAN COMPARISON MATRIX</p>
+          <h3 style={{ fontFamily: 'Fraunces, serif', fontSize: 'clamp(20px, 3vw, 26px)', fontWeight: 600, color: 'var(--color-ink)' }}>
+            The Loupe & Multi-Lender Ledger
+          </h3>
+        </div>
+        <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+          <span className="label-xs" style={{ marginRight: 4 }}>LOUPE PAIR:</span>
+          {loans.map((loan, idx) => (
+            <button
+              key={loan.id}
+              onClick={() => handleToggleLoupeLender(idx)}
+              style={{
+                fontFamily: 'IBM Plex Mono',
+                fontSize: 10,
+                padding: '4px 8px',
+                border: '1px solid var(--color-hairline)',
+                borderRadius: 'var(--radius-sm)',
+                cursor: 'pointer',
+                background: loupeIndexA === idx || loupeIndexB === idx ? 'var(--color-ink)' : 'var(--color-paper-dim)',
+                color: loupeIndexA === idx || loupeIndexB === idx ? 'var(--color-paper)' : 'var(--color-ink)',
+              }}
+            >
+              {loan.name.split(' ')[0]}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* THE LOUPE — second and final appearance */}
       {loanA.breakdown && loanB.breakdown && (
-        <div style={{ marginBottom: 40 }}>
+        <div style={{ marginBottom: 36 }}>
           <LoanLoupe
             slotA={{ label: loanA.name, emi: loanA.breakdown.emi, breakdown: loanA.breakdown }}
             slotB={{ label: loanB.name, emi: loanB.breakdown.emi, breakdown: loanB.breakdown }}
@@ -56,73 +85,92 @@ export function LoanComparison({ loans, selectedIndex = 0, onSelectLoan }: LoanC
         </div>
       )}
 
-      {/* Static ledger table — accessibility + non-drag fallback */}
+      {/* Static 3-Way Ledger Matrix — Accessibility + Multi-offer view */}
       <div style={{ border: '1px solid var(--color-hairline)', borderRadius: 'var(--radius-sm)', overflow: 'hidden' }}>
-        {/* Headers */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', background: 'var(--color-paper-dim)' }}>
-          <div style={{ padding: '10px 16px', borderRight: '1px solid var(--color-hairline)' }}></div>
-          {[loanA, loanB].map((loan, i) => (
+        {/* Table Headers */}
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: `1.2fr repeat(${loans.length}, 1fr)`,
+            background: 'var(--color-paper-dim)',
+            borderBottom: '2px solid var(--color-ink)',
+          }}
+        >
+          <div style={{ padding: '12px 16px', borderRight: '1px solid var(--color-hairline)' }}>
+            <span className="label-xs" style={{ letterSpacing: '0.1em' }}>DIAGNOSTIC METRIC</span>
+          </div>
+          {loans.map((loan, i) => (
             <div
               key={loan.id}
               onClick={() => onSelectLoan?.(i)}
               style={{
-                padding: '10px 16px',
-                borderRight: i === 0 ? '1px solid var(--color-hairline)' : 'none',
+                padding: '12px 16px',
+                borderRight: i < loans.length - 1 ? '1px solid var(--color-hairline)' : 'none',
                 cursor: 'pointer',
-                background: selectedIndex === i ? 'rgba(198,241,53,0.08)' : 'transparent',
-                borderBottom: selectedIndex === i ? '2px solid var(--color-signal)' : '2px solid transparent',
+                background: selectedIndex === i ? 'rgba(198,241,53,0.1)' : 'transparent',
               }}
             >
-              <p style={{ fontFamily: 'IBM Plex Mono', fontSize: 11, fontWeight: 600, letterSpacing: '0.06em', color: 'var(--color-ink)' }}>
-                {loan.name}
-              </p>
-              {loan.fitScore !== undefined && (
-                <p style={{ fontFamily: 'IBM Plex Mono', fontSize: 10, color: selectedIndex === i ? '#5C7A52' : 'var(--color-charcoal)', marginTop: 2 }}>
-                  Fit Score: {loan.fitScore}/100
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <p style={{ fontFamily: 'IBM Plex Mono', fontSize: 12, fontWeight: 600, color: 'var(--color-ink)' }}>
+                  {loan.name}
                 </p>
-              )}
+                {selectedIndex === i && <span className="stamp" style={{ fontSize: 8 }}>ACTIVE</span>}
+              </div>
+              <p style={{ fontFamily: 'IBM Plex Mono', fontSize: 11, color: 'var(--color-charcoal)', marginTop: 2 }}>
+                {loan.input.annualRate}% p.a. • {loan.input.tenureMonths} mo
+              </p>
             </div>
           ))}
         </div>
 
-        {/* Data rows */}
+        {/* Data Rows */}
         {ROWS.map((row) => {
-          const aVal = (loanA.breakdown as Record<string,number> | undefined)?.[row.key] ?? 0;
-          const bVal = (loanB.breakdown as Record<string,number> | undefined)?.[row.key] ?? 0;
-          const better = isBetterA(row.key);
+          const values = loans.map((l) => (l.breakdown as Record<string, number> | undefined)?.[row.key] ?? 0);
+          const minVal = Math.min(...values);
 
           return (
-            <div key={row.key} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', borderTop: '1px solid var(--color-hairline)' }}>
-              <div style={{ padding: '10px 16px', borderRight: '1px solid var(--color-hairline)' }}>
+            <div
+              key={row.key}
+              style={{
+                display: 'grid',
+                gridTemplateColumns: `1.2fr repeat(${loans.length}, 1fr)`,
+                borderTop: '1px solid var(--color-hairline)',
+              }}
+            >
+              <div style={{ padding: '11px 16px', borderRight: '1px solid var(--color-hairline)', background: 'var(--color-paper)' }}>
                 <span className="label-xs" style={{ color: 'var(--color-charcoal)' }}>{row.label}</span>
               </div>
-              {[{ val: aVal, who: 'A' }, { val: bVal, who: 'B' }].map(({ val, who }, i) => (
-                <div key={who} style={{
-                  padding: '10px 16px',
-                  borderRight: i === 0 ? '1px solid var(--color-hairline)' : 'none',
-                  background: better === who && row.key !== 'principal' ? 'rgba(92,122,82,0.05)' : 'transparent',
-                }}>
-                  <span style={{
-                    fontFamily: 'IBM Plex Mono', fontSize: 14, fontWeight: row.key === 'trueCost' ? 700 : 500,
-                    color: better === who && row.key !== 'principal' ? '#5C7A52' : 'var(--color-ink)',
-                  }}>
-                    {INR(val)}
-                  </span>
-                  {better === who && row.key !== 'principal' && (
-                    <span style={{ fontFamily: 'IBM Plex Mono', fontSize: 9, color: '#5C7A52', marginLeft: 6, letterSpacing: '0.06em' }}>
-                      LOWER ↓
+              {loans.map((loan, i) => {
+                const val = (loan.breakdown as Record<string, number> | undefined)?.[row.key] ?? 0;
+                const isBest = val === minVal && row.key !== 'principal';
+
+                return (
+                  <div
+                    key={loan.id}
+                    style={{
+                      padding: '11px 16px',
+                      borderRight: i < loans.length - 1 ? '1px solid var(--color-hairline)' : 'none',
+                      textAlign: 'right',
+                      background: selectedIndex === i ? 'rgba(198,241,53,0.03)' : 'transparent',
+                    }}
+                  >
+                    <span
+                      style={{
+                        fontFamily: 'IBM Plex Mono',
+                        fontSize: 13,
+                        fontWeight: isBest || row.key === 'trueCost' ? 600 : 400,
+                        color: isBest ? '#5C7A52' : row.key === 'trueCost' ? 'var(--color-ink)' : 'var(--color-charcoal)',
+                      }}
+                    >
+                      {row.format(val)} {isBest && '✓'}
                     </span>
-                  )}
-                </div>
-              ))}
+                  </div>
+                );
+              })}
             </div>
           );
         })}
       </div>
-
-      <p style={{ marginTop: 10, fontFamily: 'IBM Plex Mono', fontSize: 11, color: 'var(--color-charcoal)' }}>
-        Click a column header to select · Lower is better (highlighted green)
-      </p>
     </div>
   );
 }

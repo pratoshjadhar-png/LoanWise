@@ -1,5 +1,5 @@
 /**
- * LOANLY Financial Engine
+ * LOANLY / LoanWise Financial Engine
  * Deterministic math — zero dependency on AI layer.
  * All rupee values are in INR (whole numbers, no decimals stored).
  */
@@ -77,6 +77,8 @@ export interface SimulatorInput {
   loanInput: LoanInput;
   profile: UserProfile;
   extraMonthlyPayment?: number;
+  rateOverride?: number;
+  tenureOverride?: number;
 }
 
 export interface SimulatorResult {
@@ -86,9 +88,101 @@ export interface SimulatorResult {
   payoffMonths: number;
   trueCost: number;
   affordability: AffordabilityResult;
-  interestSaved?: number;    // vs base scenario
+  interestSaved?: number;
   monthsSaved?: number;
 }
+
+// ─── Refinance & Balance Transfer ─────────────────────────────────────────────
+
+export interface RefinanceInput {
+  existingPrincipal: number;
+  existingRate: number;
+  remainingTenureMonths: number;
+  newRate: number;
+  newTenureMonths: number;
+  switchingCosts: number; // processing fee + valuation + stamp duty
+}
+
+export interface RefinanceResult {
+  currentMonthlyEMI: number;
+  newMonthlyEMI: number;
+  currentRemainingInterest: number;
+  newTotalInterest: number;
+  grossInterestSaved: number;
+  netLifetimeSavings: number;
+  breakEvenMonths: number;
+  isViable: boolean;
+  recommendation: string;
+}
+
+// ─── Lender Red Flag Catalog ──────────────────────────────────────────────────
+
+export interface RedFlagItem {
+  id: string;
+  title: string;
+  category: 'FEE_STRUCTURE' | 'FORECLOSURE_RULE' | 'INSURANCE_BUNDLING' | 'PENAL_INTEREST' | 'RATE_BENCHMARK';
+  severity: 'low' | 'medium' | 'high';
+  plainDescription: string;
+  ruleCitation: string;
+  actionScript: string;
+}
+
+export const LENDER_RED_FLAG_LIBRARY: RedFlagItem[] = [
+  {
+    id: 'RF-01',
+    title: 'Floating Rate Foreclosure / Prepayment Penalty',
+    category: 'FORECLOSURE_RULE',
+    severity: 'high',
+    plainDescription: 'Lender charges 2%–4% fee for early closure or partial prepayment on a floating rate loan.',
+    ruleCitation: 'RBI Circular DBOD.No.Dir.BC.107/13.03.00/2011-12 strictly prohibits prepayment/foreclosure penalties on all floating-rate term loans to individual borrowers.',
+    actionScript: 'Demand removal of clause: "Under RBI Master Directives, foreclosure fees on floating rate retail loans are prohibited. Please provide a clean Key Fact Statement without prepayment charges."',
+  },
+  {
+    id: 'RF-02',
+    title: 'Bundled Loan Protection Insurance in Principal',
+    category: 'INSURANCE_BUNDLING',
+    severity: 'high',
+    plainDescription: 'Loan protection or credit life insurance premium is added to the principal balance, charging compound interest on the policy itself.',
+    ruleCitation: 'IRDAI and RBI Fair Practice Directives state loan insurance is strictly voluntary and must never be made a mandatory prerequisite for sanction.',
+    actionScript: 'Tell the credit manager: "I decline the bundled insurance product and request disbursement of the net sanctioned principal. I maintain independent term coverage."',
+  },
+  {
+    id: 'RF-03',
+    title: 'Compounding Penal Interest on Delayed EMIs',
+    category: 'PENAL_INTEREST',
+    severity: 'medium',
+    plainDescription: 'Overdue EMIs attract compounding penal interest rates instead of standard flat reasonable administrative penalties.',
+    ruleCitation: 'RBI Fair Lending Guidelines (2024) require penal charges to be treated as separate flat administrative penalties, prohibiting penal interest compounding.',
+    actionScript: 'Verify in sanction letter that late fees are flat administrative penalties without compounding interest additions.',
+  },
+  {
+    id: 'RF-04',
+    title: 'Gross Sanction Fee Deduction',
+    category: 'FEE_STRUCTURE',
+    severity: 'medium',
+    plainDescription: 'Processing fees (e.g. 1.5%) are computed on the gross sanctioned limit rather than the actual disbursed principal amount.',
+    ruleCitation: 'RBI Fair Practices Code requires full upfront transparency on net disbursement deductions in the Key Fact Statement (KFS).',
+    actionScript: 'Negotiate: "I request processing fees to be levied strictly on the net disbursed tranche or capped at a flat pre-agreed ceiling."',
+  },
+  {
+    id: 'RF-05',
+    title: 'Broken-Period Interest Upfront Surcharge',
+    category: 'FEE_STRUCTURE',
+    severity: 'low',
+    plainDescription: 'Interest between disbursement date and first EMI cycle is deducted upfront from loan disbursement.',
+    ruleCitation: 'Standard accounting practices mandate broken-period interest to be clearly disclosed in the amortization schedule.',
+    actionScript: 'Align loan disbursement date with your first billing cycle to eliminate broken-period interest deductions.',
+  },
+  {
+    id: 'RF-06',
+    title: 'Opaque Rate Benchmark (Internal vs EBLR)',
+    category: 'RATE_BENCHMARK',
+    severity: 'high',
+    plainDescription: 'Loan is tied to an internal proprietary benchmark rather than RBI External Benchmark Lending Rate (Repo Rate).',
+    ruleCitation: 'RBI mandates all floating rate retail loans by scheduled commercial banks to be benchmarked to an External Benchmark (EBLR/Repo Rate).',
+    actionScript: 'Confirm in writing: "Please state the Repo Rate spread and reset periodicity (3 months) explicitly in the sanction letter."',
+  },
+];
 
 // ─── Core Formula ───────────────────────────────────────────────────────────
 
@@ -148,13 +242,13 @@ export function calculateAffordability(
   // Score: 100 = very comfortable, 0 = unsustainable
   let score: number;
   if (debtToIncomeRatio <= 0.2) {
-    score = 90 + Math.round((0.2 - debtToIncomeRatio) / 0.2 * 10);
+    score = 90 + Math.round(((0.2 - debtToIncomeRatio) / 0.2) * 10);
   } else if (debtToIncomeRatio <= 0.35) {
-    score = 70 + Math.round((0.35 - debtToIncomeRatio) / 0.15 * 20);
+    score = 70 + Math.round(((0.35 - debtToIncomeRatio) / 0.15) * 20);
   } else if (debtToIncomeRatio <= 0.5) {
-    score = 40 + Math.round((0.5 - debtToIncomeRatio) / 0.15 * 30);
+    score = 40 + Math.round(((0.5 - debtToIncomeRatio) / 0.15) * 30);
   } else if (debtToIncomeRatio <= 0.65) {
-    score = 15 + Math.round((0.65 - debtToIncomeRatio) / 0.15 * 25);
+    score = 15 + Math.round(((0.65 - debtToIncomeRatio) / 0.15) * 25);
   } else {
     score = Math.max(0, Math.round((1 - debtToIncomeRatio) * 20));
   }
@@ -184,7 +278,7 @@ export function calculateAffordability(
     remainingCash,
     debtToIncomeRatio,
     details: {
-      income: monthlyIncome,
+      income: safeIncome,
       existingEMI,
       newEMI,
       expenses: monthlyExpenses,
@@ -200,7 +294,6 @@ export function calculateLoanlyFitScore(
   profile: UserProfile,
   allBreakdowns: LoanBreakdown[]
 ): LoanlyFitScore {
-  // Compare against other loans — normalize within the set
   const maxTrueCost = Math.max(...allBreakdowns.map((b) => b.trueCost));
   const minTrueCost = Math.min(...allBreakdowns.map((b) => b.trueCost));
   const range = maxTrueCost - minTrueCost || 1;
@@ -208,7 +301,7 @@ export function calculateLoanlyFitScore(
   const costScore = ((maxTrueCost - breakdown.trueCost) / range) * 40; // 40 pts
   const affordability = calculateAffordability(profile, breakdown.emi);
   const affordScore = (affordability.score / 100) * 40; // 40 pts
-  const feeRatio = (breakdown.processingFee + breakdown.gst) / breakdown.principal;
+  const feeRatio = (breakdown.processingFee + breakdown.gst) / (breakdown.principal || 1);
   const feeScore = Math.max(0, (1 - feeRatio * 20) * 20); // 20 pts
 
   const total = Math.round(costScore + affordScore + feeScore);
@@ -246,77 +339,55 @@ export function calculateAmortizationSchedule(
   return rows;
 }
 
-// ─── Remaining Balance ────────────────────────────────────────────────────────
+// ─── Refinance & Balance Transfer Calculation ─────────────────────────────────
 
-export function getRemainingBalance(
-  principal: number,
-  annualRate: number,
-  tenureMonths: number,
-  paidInstallments: number
-): number {
-  const schedule = calculateAmortizationSchedule(principal, annualRate, tenureMonths);
-  const row = schedule[paidInstallments - 1];
-  return row ? row.balance : 0;
-}
+export function calculateRefinanceComparison(input: RefinanceInput): RefinanceResult {
+  const {
+    existingPrincipal,
+    existingRate,
+    remainingTenureMonths,
+    newRate,
+    newTenureMonths,
+    switchingCosts,
+  } = input;
 
-// ─── Simulator ───────────────────────────────────────────────────────────────
+  const currentEMI = calculateEMI(existingPrincipal, existingRate, remainingTenureMonths);
+  const currentTotalRepayment = currentEMI * remainingTenureMonths;
+  const currentRemainingInterest = Math.max(0, currentTotalRepayment - existingPrincipal);
 
-export function simulateScenario(
-  input: SimulatorInput,
-  baseResult?: SimulatorResult
-): SimulatorResult {
-  const { loanInput, profile, extraMonthlyPayment = 0 } = input;
-  const { principal, annualRate, tenureMonths } = loanInput;
+  const newEMI = calculateEMI(existingPrincipal, newRate, newTenureMonths);
+  const newTotalRepayment = newEMI * newTenureMonths;
+  const newTotalInterest = Math.max(0, newTotalRepayment - existingPrincipal);
 
-  const baseEMI = calculateEMI(principal, annualRate, tenureMonths);
-  const effectiveEMI = baseEMI + extraMonthlyPayment;
-  const r = annualRate / 12 / 100;
+  const grossInterestSaved = Math.max(0, currentRemainingInterest - newTotalInterest);
+  const netLifetimeSavings = grossInterestSaved - switchingCosts;
 
-  // Compute actual payoff with extra payments
-  let balance = principal;
-  let months = 0;
-  let totalInterestPaid = 0;
-  const maxMonths = tenureMonths * 2;
+  const monthlySavings = currentEMI - newEMI;
+  const breakEvenMonths =
+    monthlySavings > 0 ? Math.ceil(switchingCosts / monthlySavings) : Math.ceil(switchingCosts / (grossInterestSaved / newTenureMonths));
 
-  while (balance > 0 && months < maxMonths) {
-    const interestPart = balance * r;
-    totalInterestPaid += interestPart;
-    const principalPart = Math.min(effectiveEMI - interestPart, balance);
-    balance -= principalPart;
-    months++;
-    if (effectiveEMI <= interestPart && extraMonthlyPayment === 0) {
-      // Infinite loan — cap it
-      months = tenureMonths;
-      totalInterestPaid = baseEMI * tenureMonths - principal;
-      break;
-    }
+  const isViable = netLifetimeSavings > 15000 && breakEvenMonths <= Math.min(24, remainingTenureMonths / 2);
+
+  let recommendation = '';
+  if (isViable) {
+    recommendation = `Refinancing is financially beneficial: saves ${formatINR(netLifetimeSavings)} net after paying ${formatINR(switchingCosts)} in switching fees, breaking even in ${breakEvenMonths} months.`;
+  } else if (netLifetimeSavings > 0) {
+    recommendation = `Marginal benefit: net savings of ${formatINR(netLifetimeSavings)} may not justify the paperwork. Ask your existing lender for an internal rate reduction first.`;
+  } else {
+    recommendation = `Not recommended: switching costs of ${formatINR(switchingCosts)} exceed expected interest savings.`;
   }
 
-  const totalRepayment = Math.round(baseEMI * months + extraMonthlyPayment * months);
-  const trueCost =
-    totalRepayment +
-    loanInput.processingFee +
-    loanInput.gst +
-    (loanInput.insurancePremium ?? 0) +
-    (loanInput.otherFees ?? 0);
-
-  const affordability = calculateAffordability(profile, effectiveEMI);
-
-  const result: SimulatorResult = {
-    emi: effectiveEMI,
-    totalInterest: Math.round(totalInterestPaid),
-    totalRepayment,
-    payoffMonths: months,
-    trueCost,
-    affordability,
+  return {
+    currentMonthlyEMI: currentEMI,
+    newMonthlyEMI: newEMI,
+    currentRemainingInterest,
+    newTotalInterest,
+    grossInterestSaved,
+    netLifetimeSavings,
+    breakEvenMonths: Math.max(1, breakEvenMonths),
+    isViable,
+    recommendation,
   };
-
-  if (baseResult) {
-    result.interestSaved = baseResult.totalInterest - result.totalInterest;
-    result.monthsSaved = baseResult.payoffMonths - result.payoffMonths;
-  }
-
-  return result;
 }
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────

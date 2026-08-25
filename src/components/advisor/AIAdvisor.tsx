@@ -19,20 +19,29 @@ interface Message {
 
 const CATEGORIZED_TOPICS = [
   {
-    category: 'TACTICAL STRATEGY',
+    category: 'TACTICAL STRATEGY & SAVINGS',
     questions: [
+      'What is the Flat vs Reducing Rate trap?',
       'How do I negotiate processing fees with the bank?',
       'Should I prepay the loan or invest in mutual funds?',
       'How much interest do I save with 1 extra EMI per year?',
     ],
   },
   {
-    category: 'REGULATORY & HIDDEN CHARGES',
+    category: 'RBI RULES & REGULATORY CHECKS',
     questions: [
-      'What are RBI rules on foreclosure and prepayment penalties?',
+      'What are RBI rules on foreclosure and KFS statements?',
       'Is loan insurance really mandatory to get approval?',
-      'Can I claim tax deductions on this loan (80C / 24b)?',
+      'What are the RBI rules on returning property documents?',
+      'Can I claim tax deductions on this loan (80C / 24b / 80E)?',
+    ],
+  },
+  {
+    category: 'CREDIT HYGIENE & REFINANCING',
+    questions: [
       'When is a balance transfer worth the switching costs?',
+      'How do I improve my CIBIL score to 750+?',
+      'How does an Overdraft / MaxGain Home Loan work?',
     ],
   },
 ];

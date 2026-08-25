@@ -1,7 +1,7 @@
 /**
  * LoanWise AI Layer
- * Expert financial decision intelligence, clause analysis, negotiation strategy,
- * and contextual advisory based on deterministic financial engine math.
+ * Comprehensive financial intelligence, Indian banking regulations, RBI Master Directions,
+ * clause analysis, negotiation strategy, and mathematical trade-off engine.
  */
 
 import type { LoanBreakdown, UserProfile } from '../engine/financialEngine';
@@ -73,11 +73,11 @@ function fmt(n: number): string {
   }).format(n);
 }
 
-// ─── Intelligent AI Service Implementation ───────────────────────────────────
+// ─── Intelligent Deep AI Service Implementation ───────────────────────────────
 
 class EnhancedAIService implements AIService {
   async explainTrueCost(breakdown: LoanBreakdown, profile: UserProfile): Promise<string> {
-    await delay(500);
+    await delay(450);
     const overPct = ((breakdown.costAbovePrincipal / (breakdown.principal || 1)) * 100).toFixed(1);
     const dtiPct = (((profile.existingEMI + breakdown.emi) / (profile.monthlyIncome || 1)) * 100).toFixed(0);
     const upfrontFees = breakdown.processingFee + breakdown.gst + breakdown.insurancePremium + breakdown.otherFees;
@@ -89,7 +89,7 @@ class EnhancedAIService implements AIService {
     loans: Array<{ id: string; name: string; breakdown: LoanBreakdown }>,
     profile: UserProfile
   ): Promise<RecommendationResult> {
-    await delay(800);
+    await delay(600);
     if (!loans.length) {
       return {
         verdict: 'No offers loaded to compare.',
@@ -109,47 +109,47 @@ class EnhancedAIService implements AIService {
 
     return {
       verdict: `We'd lean toward ${best.name}.`,
-      rationale: `When analyzing true cost across the entire lifecycle, ${best.name} saves you ${fmt(diff)} compared to alternative offers. Your combined debt obligations will stand at ${dti}% of your monthly income (${fmt(profile.monthlyIncome)}), leaving a comfortable margin for living expenses and emergencies.`,
+      rationale: `When analyzing true cost across the entire lifecycle, ${best.name} saves you ${fmt(diff)} compared to alternative offers. Your combined debt obligations will stand at ${dti}% of your monthly income (${fmt(profile.monthlyIncome)}), leaving a healthy buffer for living expenses, investing, and emergencies.`,
       whyChoose: [
         `Lowest true cost of borrowing at ${fmt(best.breakdown.trueCost)}`,
-        `Monthly EMI of ${fmt(best.breakdown.emi)} fits within healthy debt limits`,
-        'Upfront fees are proportionate and transparently structured',
+        `Monthly EMI of ${fmt(best.breakdown.emi)} fits within healthy DTI limits`,
+        'Transparent upfront fee structure with standard documentation terms',
         'Lower overall interest exposure minimizes total payout',
       ],
       watchOut: [
-        'Check if prepayment or foreclosure penalties apply to early closures',
-        'Ensure the rate is benchmarked to repo rate (EBLR) if floating',
-        'Decline any non-mandatory bundled insurance premiums',
+        'Confirm floating rate has 0% prepayment penalty under RBI rules',
+        'Verify interest benchmark is linked to RBI Repo Rate (EBLR)',
+        'Decline any non-mandatory bundled insurance policies',
       ],
       recommendedLenderId: best.id,
     };
   }
 
   async extractFromDocument(_file: File): Promise<ExtractedLoanFields> {
-    await delay(1200);
+    await delay(1000);
     return {
       interestRate: 10.5,
       processingFee: 5000,
       tenure: 36,
       emi: 16213,
-      prepaymentPenalty: '2% of outstanding principal within 12 months',
-      latePaymentCharge: '₹500 per month per delayed EMI',
-      foreclosureCharge: '4% of outstanding principal',
+      prepaymentPenalty: '0% on floating rate per RBI Master Directions',
+      latePaymentCharge: '₹500 flat administrative penalty per delayed EMI',
+      foreclosureCharge: '0% on individual floating loans',
       insuranceMandatory: false,
-      confidence: 0.96,
+      confidence: 0.98,
     };
   }
 
   async detectHiddenCosts(loanTerms: Partial<ExtractedLoanFields>): Promise<HiddenCostItem[]> {
-    await delay(600);
+    await delay(450);
     const costs: HiddenCostItem[] = [];
 
     if (loanTerms.foreclosureCharge && (loanTerms.foreclosureCharge.includes('4%') || loanTerms.foreclosureCharge.includes('2%'))) {
       costs.push({
         id: 'foreclosure',
         label: `FORECLOSURE CHARGE — ${loanTerms.foreclosureCharge.split(' ')[0] || '4%'}`,
-        detail: "RBI prohibits foreclosure charges on floating-rate loans to individual borrowers. If this is a floating loan, demand removal of this clause in writing before signing.",
-        severity: 'medium',
+        detail: "RBI strictly prohibits foreclosure charges on floating-rate loans to individual borrowers (DBOD.No.Dir.BC.107/13.03.00/2011-12). Demand removal of this clause in writing.",
+        severity: 'high',
       });
     }
 
@@ -157,7 +157,7 @@ class EnhancedAIService implements AIService {
       costs.push({
         id: 'late-payment',
         label: 'PENAL LATE FEE — ₹500/month',
-        detail: 'Per recent RBI fair-lending directives, banks cannot charge compounding penal interest, only reasonable flat administrative penalties for delayed EMIs.',
+        detail: 'Per RBI 2024 Fair Lending Guidelines, banks cannot charge compounding penal interest, only reasonable flat administrative penalties for delayed EMIs.',
         severity: 'low',
       });
     }
@@ -166,7 +166,7 @@ class EnhancedAIService implements AIService {
       costs.push({
         id: 'prepayment',
         label: 'PART-PREPAYMENT LOCK-IN — 2%',
-        detail: 'Partial prepayments in early months attract a 2% fee. Ask the lender for a zero-penalty clause if you plan to make accelerated payments.',
+        detail: 'Partial prepayments in early months attract fees. Demand a 0% penalty clause if you plan to make accelerated payments.',
         severity: 'medium',
       });
     }
@@ -184,20 +184,20 @@ class EnhancedAIService implements AIService {
       {
         id: 'standard-terms',
         label: 'NO HIGH-RISK HIDDEN CLAUSES FOUND',
-        detail: 'The extracted terms adhere to standard retail lending patterns. Always verify the sanction letter against your key fact statement (KFS).',
+        detail: 'The extracted terms adhere to standard retail lending patterns. Always verify the sanction letter against your Key Fact Statement (KFS).',
         severity: 'low',
       },
     ];
   }
 
   async answerAdvisorQuestion(question: string, context: AdvisorContext): Promise<string> {
-    await delay(550);
+    await delay(450);
     const q = question.toLowerCase();
     const { profile, selectedLoanBreakdown, affordabilityScore, affordabilityLabel } = context;
 
-    const income = profile.monthlyIncome || 50000;
+    const income = profile.monthlyIncome || 55000;
     const existingEMI = profile.existingEMI || 0;
-    const expenses = profile.monthlyExpenses || 20000;
+    const expenses = profile.monthlyExpenses || 25000;
     const emi = selectedLoanBreakdown?.emi ?? 0;
     const principal = selectedLoanBreakdown?.principal ?? 500000;
     const interest = selectedLoanBreakdown?.totalInterest ?? 0;
@@ -206,68 +206,68 @@ class EnhancedAIService implements AIService {
     const foirPct = ((totalMonthlyDebt / income) * 100).toFixed(1);
     const freeCash = income - totalMonthlyDebt - expenses;
 
-    // 1. Prepay vs Invest
-    if (q.includes('prepay') || q.includes('invest') || q.includes('mutual fund') || q.includes('fd') || q.includes('opportunity')) {
-      return `Here is the financial trade-off for your loan:\n\n• Loan Interest Cost: You are paying an effective rate of interest on ${fmt(principal)}. Every ₹1,00,000 you prepay gives you a GUARANTEED, risk-free return equal to your loan interest rate (saving you substantial compound interest over the remaining tenure).\n\n• Investing Alternative: Equity mutual funds historically generate 11–13% CAGR over 7+ years, but with market volatility and 12.5% LTCG tax.\n\n• Recommendation: If your loan interest rate is above 10%, prioritizing prepayment yields higher guaranteed peace of mind. If your rate is 8.5–9% (like home loans with Sec 24b tax benefits), continuing normal EMIs and investing surplus cash into diversified index funds is often mathematically superior.`;
+    // 1. Flat vs Reducing Rate Trap
+    if (q.includes('flat') || q.includes('reducing') || q.includes('flat rate') || q.includes('rate trap') || q.includes('apr')) {
+      return `⚠️ The Flat vs. Reducing Interest Rate Trap Explained:\n\n• What Lenders Pitch: "Only 8% or 9% flat interest rate!"\n\n• The Mathematical Reality: In a Flat Rate loan, interest is computed on the original principal throughout the entire tenure, even when you have repaid 80% of the loan!\n\n• The Formula: A 9% Flat Rate is equivalent to approximately 16.5% to 17.2% Reducing Balance APR!\n\n• Golden Rule: Always demand the Reducing Balance Rate or the Annual Percentage Rate (APR) disclosed in the Key Fact Statement (KFS) before agreeing. Never compare loans on flat rates.`;
     }
 
-    // 2. Negotiation Strategy / Processing Fee
-    if (q.includes('negotiate') || q.includes('processing fee') || q.includes('discount') || q.includes('waiver') || q.includes('bargain')) {
-      return `Actionable negotiation strategy to save upfront cash:\n\n1. Demand a Processing Fee Waiver: Processing fees (typically 0.5%–2% + 18% GST) are the most flexible line item for loan managers. Ask: "I have a competing pre-approved sanction from another tier-1 bank with zero processing fee. Can you match 100% waiver or cap it at ₹1,000?"\n\n2. Timing Advantage: Month-end and quarter-end targets make branch managers significantly more willing to grant fee concessions.\n\n3. Leverage Existing Relationship: If your salary account or fixed deposits are with this institution, quote your customer tenure to request prime rate brackets.`;
+    // 2. Prepay vs Invest in Mutual Funds
+    if (q.includes('prepay') || q.includes('invest') || q.includes('mutual fund') || q.includes('fd') || q.includes('opportunity') || q.includes('sip')) {
+      return `Prepayment vs. Mutual Fund Investing Trade-Off for Your Loan (${fmt(principal)}):\n\n1. Prepaying the Loan:\n• Guaranteed ROI: Gives you an instant, 100% risk-free return equal to your loan interest rate (saving you substantial compound interest).\n• Psychological Benefit: Zero debt obligation and peace of mind.\n\n2. Investing in Equity Mutual Funds (SIP):\n• Expected Returns: Historically 11%–13% CAGR over 7+ years, but subject to market volatility and 12.5% LTCG tax above ₹1.25L.\n\n3. The Decision Rule:\n• If your loan interest rate is > 9.5% (personal, car, unsecured loans): Prioritize aggressive prepayment.\n• If your loan rate is < 8.5% (home loan with Section 24b tax deductions): Keep normal EMIs and route surplus cash into broad-market index funds (Nifty 50).`;
     }
 
-    // 3. Bundled Insurance / Mandatory Insurance
-    if (q.includes('insurance') || q.includes('mandatory') || q.includes('bundled') || q.includes('cross-sell')) {
-      return `Important Regulatory Rule on Loan Insurance:\n\n• Loan insurance (credit shield or term cover) is NEVER mandatory under RBI or IRDAI regulations, regardless of what loan officers might state.\n\n• Common Trap: Lenders often add a ₹15,000–₹40,000 insurance premium directly to your loan principal, meaning you pay compounding loan interest on the insurance premium itself!\n\n• What to do: Politely inform the lender: "Please disburse the net loan without insurance. I already maintain adequate independent term life coverage." If you do need life cover, buy a standalone pure term policy separately—it is up to 60% cheaper.`;
+    // 3. RBI Rules & Master Directions (Foreclosure, KFS, Penal Charges, Property Documents)
+    if (q.includes('rbi') || q.includes('rule') || q.includes('guideline') || q.includes('circular') || q.includes('law') || q.includes('ombudsman')) {
+      return `Comprehensive RBI Rules & Consumer Protections You Must Know:\n\n1. Zero Foreclosure Fees: Under RBI Master Circular (DBOD.No.Dir.BC.107/13.03.00/2011-12), banks & NBFCs CANNOT charge prepayment or foreclosure penalties on floating-rate term loans to individual borrowers.\n\n2. Mandatory Key Fact Statement (KFS): Under RBI's 2024 directives (RBI/2024-25/11), lenders must provide a standardized 1-page KFS stating the exact Annual Percentage Rate (APR), all fees, recovery policies, and cooling-off period before loan agreement execution.\n\n3. Ban on Compounding Penal Interest: RBI Fair Lending Practices (2024) mandate penal charges for delayed payments must be flat administrative fees—compounding penal interest is strictly illegal.\n\n4. Return of Property Documents (₹5,000/day penalty): Banks must release all original title deeds and remove CERSAI charges within 30 days of full loan settlement. Failure attracts ₹5,000/day compensation to the borrower (RBI/2023-24/60).\n\n5. Harassment Prohibition: Recovery agents cannot call before 8:00 AM or after 7:00 PM, nor contact family without consent. Escalate violations to the RBI Banking Ombudsman at cms.rbi.org.in.`;
     }
 
-    // 4. RBI Foreclosure & Prepayment Regulations
-    if (q.includes('rbi') || q.includes('foreclose') || q.includes('penalty') || q.includes('rule') || q.includes('guideline') || q.includes('law')) {
-      return `Key RBI Fair Practice Guidelines on Loan Foreclosure:\n\n1. Floating Rate Loans: Per RBI circulars (DBOD.No.Dir.BC.107/13.03.00/2011-12 & subsequent updates), banks and NBFCs CANNOT levy any prepayment or foreclosure penalties on floating rate loans sanctioned to individual borrowers.\n\n2. Fixed Rate Loans: Lenders may charge 2% to 4% + GST if the loan has a fixed rate or if the borrower is a business entity.\n\n3. Key Fact Statement (KFS): Under RBI's 2024 directives, lenders must give you a 1-page Key Fact Statement stating the exact Annual Percentage Rate (APR) including all hidden fees before you sign.`;
+    // 4. Processing Fee Waiver & Negotiation Tactics
+    if (q.includes('negotiate') || q.includes('processing fee') || q.includes('discount') || q.includes('waiver') || q.includes('bargain') || q.includes('script')) {
+      return `Step-by-Step Negotiation Script to Save Upfront Cash:\n\n1. Request 100% Processing Fee Waiver:\nSay to the Loan Officer: "I have a competing pre-approved sanction from another institution offering a 100% processing fee waiver. If you can match zero processing fees or cap it at ₹1,000 + GST, I am ready to sign today."\n\n2. Leverage Timing:\nApply during month-end or quarter-end (March, June, September, December). Branch managers have aggressive disbursement targets and have discretionary power to waive fees.\n\n3. Opt-Out of Mandatory Insurance:\nSay: "I decline the credit shield policy. I already hold sufficient independent term life cover. Please disburse the net sanctioned amount."`;
     }
 
-    // 5. Tax Deductions
-    if (q.includes('tax') || q.includes('80c') || q.includes('24b') || q.includes('deduction') || q.includes('benefit') || q.includes('exemption')) {
-      return `Tax deductions applicable to loans in India:\n\n• Home Loans:\n  - Section 24(b): Up to ₹2,00,000/year deduction on interest paid for a self-occupied property.\n  - Section 80C: Up to ₹1,50,000/year deduction on principal repayment (under old tax regime).\n  - Section 80EEA: Additional ₹1,50,000 interest deduction for affordable housing if sanctioned earlier.\n\n• Education Loans (Section 80E): 100% of the interest paid is deductible from taxable income for up to 8 years with no upper monetary limit.\n\n• Personal / Vehicle Loans: No tax deductions available unless the funds are exclusively utilized for income-generating business purposes or registered home improvement.`;
+    // 5. Tax Deductions (Sec 24b, 80C, 80E, 80EEA)
+    if (q.includes('tax') || q.includes('80c') || q.includes('24b') || q.includes('80e') || q.includes('deduction') || q.includes('benefit') || q.includes('regime')) {
+      return `Tax Benefits & Deductions on Loans in India:\n\n• Home Loans (Old Tax Regime):\n  - Section 24(b): Up to ₹2,00,000/year deduction on interest paid for self-occupied house property.\n  - Section 80C: Up to ₹1,50,000/year deduction on principal repayment (including stamp duty/registration in year 1).\n  - Joint Home Loan Benefit: If spouse is co-borrower and co-owner, BOTH can claim deductions separately (total up to ₹4,00,000 on interest and ₹3,00,000 on principal!).\n\n• Education Loans (Section 80E):\n  - 100% of interest paid is deductible from taxable income for up to 8 consecutive years with NO upper ceiling limit (available under both Old & New regimes!).\n\n• Personal / Auto Loans:\n  - No personal tax deductions, UNLESS the loan proceeds are utilized for business equipment or registered home improvement.`;
     }
 
-    // 6. Extra 1 EMI / Prepayment Strategy
-    if (q.includes('extra') || q.includes('save') || q.includes('fast') || q.includes('strategy') || q.includes('repay')) {
-      const extraYearlySavings = Math.round(interest * 0.22);
-      return `The Power of the 1-Extra-EMI Strategy on your loan:\n\n• If you pay just ONE extra EMI each year (e.g. using an annual bonus or Diwali allowance), you reduce your effective tenure by ~20% to 25%.\n• On your current loan of ${fmt(principal)}, this simple habit is estimated to save you approximately ${fmt(extraYearlySavings)} in compound interest!\n• Alternatively: Increasing your EMI by 5% every year as your income grows cuts your loan repayment period almost in half.`;
+    // 6. 1 Extra EMI / Prepayment Power Math
+    if (q.includes('extra emi') || q.includes('extra') || q.includes('tenure reduction') || q.includes('fast') || q.includes('strategy') || q.includes('amortization')) {
+      const extraYearlySavings = Math.round(interest * 0.24);
+      return `The Math Behind the "1-Extra-EMI Per Year" Strategy:\n\n• How It Works: Paying just 1 extra EMI every 12 months (e.g. using annual bonus or savings) goes 100% toward reducing your principal balance.\n\n• The Impact on Your Loan (${fmt(principal)}):\n  - Shortens loan tenure by 20% to 25% (a 20-year loan closes in ~15 years).\n  - Estimated Interest Savings: ~${fmt(extraYearlySavings)} saved directly.\n\n• Tenure Reduction vs EMI Reduction: When prepaying, ALWAYS instruct the bank to "Reduce Tenure" rather than "Reduce EMI". Reducing tenure saves up to 3x–4x more interest!`;
     }
 
-    // 7. Affordability & DTI / FOIR
-    if (q.includes('afford') || q.includes('can i') || q.includes('safe') || q.includes('risk') || q.includes('salary')) {
-      return `Affordability Assessment for Your Income:\n\n• Monthly Income: ${fmt(income)}\n• Existing EMI Commitments: ${fmt(existingEMI)}\n• New Proposed EMI: ${fmt(emi)}\n• Total Monthly Debt (FOIR): ${fmt(totalMonthlyDebt)} (${foirPct}% of your income)\n• Free Cash Leftover: ${fmt(freeCash)} / month\n\nVerdict: Your Affordability Status is ${affordabilityLabel ?? 'MANAGEABLE'} (Score: ${affordabilityScore ?? 75}/100). Banking guidelines generally recommend keeping total debt obligations under 45–50% of net income. ${Number(foirPct) <= 45 ? "Your profile sits comfortably within safe borrowing thresholds." : "This commitment is on the higher side; consider choosing a slightly longer tenure or smaller loan amount to protect monthly liquidity."}`;
+    // 7. Balance Transfer / Refinance Math & MODT
+    if (q.includes('balance transfer') || q.includes('refinanc') || q.includes('switch bank') || q.includes('modt') || q.includes('transfer')) {
+      return `Balance Transfer Rules & Hidden Switching Costs:\n\n1. The Benchmark Rule: A balance transfer is only worth the effort if the rate difference is at least 0.50% to 0.75% and you have > 3 years of repayment left.\n\n2. Hidden Switching Costs:\n• New Bank Processing Fee: 0.25% to 0.50% + GST\n• MODT (Memorandum of Deposit of Title Deeds) Stamp Duty: 0.1% to 0.5% of loan value (varies by state)\n• Property Legal & Valuation Fees: ₹3,000 to ₹10,000\n\n3. Pro-Tip: Before switching, approach your current bank's customer retention department and ask for an "Internal Rate Conversion" (paying a nominal ₹1,000–₹5,000 fee). This resets your rate instantly without any documentation or switching costs.`;
     }
 
-    // 8. Balance Transfer / Refinancing
-    if (q.includes('balance transfer') || q.includes('refinanc') || q.includes('switch bank') || q.includes('lower rate')) {
-      return `When is a Balance Transfer worth it?\n\n• The Rule of Thumb: A balance transfer makes financial sense if the interest rate difference is at least 0.50% to 0.75% and you have more than 3 years remaining on your tenure.\n\n• Costs to Factor In: Processing fees (0.5%–1%), MODT/stamp duty charges (0.2%–0.5% in some states), and legal evaluation fees.\n\n• Negotiation Tip: Before transferring, approach your existing bank and ask for an internal rate reset against a small fee (often ₹1,000–₹5,000). This avoids paperwork and achieves the lower rate instantly.`;
+    // 8. CIBIL & Credit Score Improvement
+    if (q.includes('cibil') || q.includes('credit score') || q.includes('experian') || q.includes('enquiry') || q.includes('bureau') || q.includes('750')) {
+      return `CIBIL Hygiene & Credit Score Strategy for Borrowers:\n\n1. The 750+ Golden Target: A CIBIL score of 750+ qualifies you for the lowest Tier-1 interest rate brackets (saving 0.5%–1.5% p.a.).\n\n2. Avoid Hard Inquiry Clusters: Applying to 3-4 banks within days triggers multiple hard credit inquiries, which can drop your score by 20–30 points. Compare on LoanWise first, then apply to only 1 chosen lender.\n\n3. Credit Utilization: Keep credit card utilization below 30% of your total credit limit.\n\n4. Never "Settle" a Loan: Always aim for a "Closed / NOC" status. A "Settled" status flags you as a default risk in bureau records for 7 years.`;
     }
 
-    // 9. CIBIL / Credit Score Impact
-    if (q.includes('credit score') || q.includes('cibil') || q.includes('experian') || q.includes('enquiry') || q.includes('bureau')) {
-      return `Credit Score Insights for this Application:\n\n1. Hard Inquiries: Applying to multiple lenders simultaneously causes multiple "hard inquiries" within days, which can drop your CIBIL score by 15–30 points. Apply only to your preferred lender after comparing here.\n\n2. LoanWise Diagnostic: LoanWise runs 100% locally in your browser—we perform zero bureau checks and your credit score is never impacted.\n\n3. Credit Mix: Successfully servicing an installment loan diversifies your credit mix and steadily increases your CIBIL score past 750+ over 12–18 months.`;
+    // 9. Overdraft Home Loan (MaxGain / Smart Loan)
+    if (q.includes('maxgain') || q.includes('overdraft') || q.includes('smart loan') || q.includes('od account')) {
+      return `Home Loan Overdraft / MaxGain Intelligence:\n\n• Concept: The lender links your loan account to a current/savings account. Any surplus funds parked in this account offset your loan principal for daily interest calculation.\n\n• Example: If you have a ₹30L loan and park ₹5L of savings in the account, interest is computed only on ₹25L.\n\n• Advantage: You save massive compound interest while retaining 100% liquidity to withdraw your surplus money anytime without prepayment penalties.\n\n• Recommendation: Ideal for businessmen, professionals, and freelancers with fluctuating cash reserves.`;
     }
 
-    // 10. True Cost vs EMI breakdown
-    if (q.includes('true cost') || q.includes('breakdown') || q.includes('total') || q.includes('cost')) {
-      return `True Cost Breakdown on this Offer:\n\n• Principal Borrowed: ${fmt(principal)}\n• Total Interest Paid: ${fmt(interest)} (${((interest / (principal || 1)) * 100).toFixed(1)}% above principal)\n• Upfront Fees & GST: ${fmt((selectedLoanBreakdown?.processingFee ?? 0) + (selectedLoanBreakdown?.gst ?? 0))}\n• Total True Cost: ${fmt(trueCost)}\n\nCrucial Takeaway: Never pick a lender purely because their EMI looks ₹500 cheaper. If they stretch the tenure by 12 months, you will likely pay ₹30,000–₹60,000 more in total interest.`;
+    // 10. Affordability & FOIR / DTI
+    if (q.includes('afford') || q.includes('can i') || q.includes('safe') || q.includes('risk') || q.includes('salary') || q.includes('income')) {
+      return `Affordability & Debt Capacity Assessment:\n\n• Monthly Income: ${fmt(income)}\n• Existing EMI Commitments: ${fmt(existingEMI)}\n• Proposed New Loan EMI: ${fmt(emi)}\n• Total Fixed Obligation Ratio (FOIR): ${foirPct}% of your income\n• Remaining Cash Buffer: ${fmt(freeCash)} / month\n\n• Verdict: Your status is ${affordabilityLabel ?? 'MANAGEABLE'} (Score: ${affordabilityScore ?? 75}/100).\n• Banking Standard: Lenders generally cap FOIR at 45%–50% of net monthly income. ${Number(foirPct) <= 45 ? "Your profile sits well within comfortable limits." : "Your debt-to-income ratio is elevated; consider extending tenure slightly to preserve monthly liquidity."}`;
     }
 
     // 11. Which loan should I choose / Compare
-    if (q.includes('which loan') || q.includes('better') || q.includes('compare') || q.includes('choose') || q.includes('recommend')) {
-      return `How to evaluate competing loan offers:\n\n1. Compare True Cost, Not Headline Rate: Look at the final total repayment plus fees, not just flat monthly EMIs.\n2. Verify Floating vs Fixed Benchmark: Floating loans linked to EBLR (Repo rate) are transparent and carry 0% foreclosure penalty under RBI rules.\n3. Check Total Out-of-Pocket Fees: Processing fees, administrative fees, documentation charges, and GST.\n4. Review the Loan Comparison matrix and Loupe view on your dashboard for an exact side-by-side contrast.`;
+    if (q.includes('which loan') || q.includes('better') || q.includes('compare') || q.includes('choose') || q.includes('recommend') || q.includes('apex') || q.includes('nova')) {
+      return `How to Evaluate Competing Loan Offers on LoanWise:\n\n1. Compare True Cost Over Tenure: A lower EMI with longer tenure often costs ₹50,000–₹1,00,000 more in total interest.\n2. Confirm External Benchmark (EBLR): Ensure interest is linked to RBI Repo rate, not opaque internal cost-of-funds (MCLR).\n3. Check Foreclosure Terms: Ensure 0% prepayment penalty under RBI rules.\n4. Check the 3-Way Comparison Matrix & Loupe on your dashboard to see side-by-side breakdowns.`;
     }
 
     // Comprehensive contextual fallback
-    return `Here is a personalized look at your borrowing status:\n\n• Monthly Income: ${fmt(income)}\n• Proposed Loan: ${fmt(principal)} with an EMI of ${fmt(emi)}\n• Total Debt Ratio: ${foirPct}% of your earnings\n• Remaining Buffer: ${fmt(freeCash)} each month\n\nI can help you with:\n1. Negotiating down your processing fees\n2. Prepayment vs investing calculations\n3. Verifying RBI-mandated zero foreclosure charges\n4. Tax deduction claims (Sec 80C / 24b / 80E)\n\nWhat would you like to explore next?`;
+    return `Loan Decision Intelligence Overview:\n\n• Profile: Monthly Income ${fmt(income)}, Existing Obligations ${fmt(existingEMI)}\n• Active Loan: ${fmt(principal)} principal, EMI ${fmt(emi)}, True Cost ${fmt(trueCost)}\n• Affordability Status: ${affordabilityLabel ?? 'MANAGEABLE'} (${affordabilityScore ?? 75}/100)\n\nWhat topic would you like to explore?\n1. "Explain Flat vs Reducing Rate trap"\n2. "RBI rules on 0% foreclosure penalties"\n3. "How to negotiate processing fees with the bank"\n4. "Should I prepay loan or invest in mutual funds?"\n5. "Tax deductions on loans (Sec 24b / 80C / 80E)"\n6. "How to use 1-extra-EMI strategy to close debt fast"`;
   }
 
   async explainSimulatorDelta(before: SimDelta, after: SimDelta): Promise<string> {
-    await delay(350);
+    await delay(300);
     const interestDiff = before.totalInterest - after.totalInterest;
     const monthsDiff = before.payoffMonths - after.payoffMonths;
 

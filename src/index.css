@@ -1,0 +1,381 @@
+@import "tailwindcss";
+
+/* ═══════════════════════════════════════════════════════════
+   LOANWISE — RADIOGRAPH & LEDGER DESIGN SYSTEM
+   One signature: the Loupe. Everything else: the Ledger.
+═══════════════════════════════════════════════════════════ */
+
+@theme {
+  /* ─── Core palette ─────────────────────────────────────── */
+  --color-paper:      #F7F4EC;   /* warm bone-white — never pure white */
+  --color-paper-dim:  #EFEADC;   /* secondary panel / inset background */
+  --color-ink:        #15140F;   /* near-black text — warm, not blue-black */
+  --color-charcoal:   #55524C;   /* secondary / muted text */
+  --color-hairline:   rgba(21, 20, 15, 0.14);
+  --color-film:       #1C1B17;   /* dark inset — Loupe, PDF scan, True Cost reveal ONLY */
+  --color-film-line:  rgba(247, 244, 236, 0.14);
+  --color-signal:     #C6F135;   /* electric lime — AI states, active, primary CTA */
+  --color-signal-dim: #EFFAC2;
+  --color-signal-ink: #2B3300;
+  --color-warn:       #B5541F;   /* rust/amber — hidden costs, caution */
+  --color-critical:   #7A2E22;   /* "Unsustainable" zone only */
+
+  /* Comfort / muted risk palette — never saturated traffic-light colors */
+  --color-zone-comfortable: #5C7A52;  /* muted moss */
+  --color-zone-manageable:  #8A8070;  /* warm stone */
+  --color-zone-risky:       #B5541F;  /* = warn */
+  --color-zone-critical:    #7A2E22;  /* = critical */
+
+  /* ─── Typography ───────────────────────────────────────── */
+  --font-display: 'Fraunces', 'Georgia', serif;
+  --font-sans:    'Public Sans', system-ui, sans-serif;
+  --font-mono:    'IBM Plex Mono', 'Courier New', monospace;
+
+  /* ─── Radius ────────────────────────────────────────────── */
+  --radius-sm:   2px;   /* near-square — ledger default */
+  --radius-film: 14px;  /* loupe + film insets ONLY */
+
+  /* ─── Easing ─────────────────────────────────────────────── */
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-settle: cubic-bezier(0.34, 1.56, 0.64, 1); /* overshoot-and-settle for numbers */
+}
+
+/* ─── Base Reset ──────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* ─── Typography utilities ──────────────────────────────── */
+.font-display { font-family: var(--font-display); }
+.font-sans    { font-family: var(--font-sans); }
+.font-mono    { font-family: var(--font-mono); }
+
+/* Every currency / date / percentage is always mono */
+[data-mono], .mono {
+  font-family: var(--font-mono);
+  font-feature-settings: "tnum" 1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Small-caps labels */
+.label-xs {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-charcoal);
+  transition: color 0.2s var(--ease-expo);
+}
+
+.label-xs-signal {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-signal-ink);
+  background: var(--color-signal);
+  padding: 2px 7px;
+  border-radius: var(--radius-sm);
+}
+
+/* ─── Ledger — the dominant surface style ────────────────── */
+.ledger-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--color-hairline);
+  gap: 16px;
+  transition: background-color 0.25s var(--ease-expo);
+}
+.ledger-row:last-child { border-bottom: none; }
+
+.ledger-label {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  color: var(--color-charcoal);
+}
+
+.ledger-value {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--color-ink);
+  text-align: right;
+}
+
+.ledger-value-lg {
+  font-family: var(--font-mono);
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+/* ─── Film inset — used ONLY in 3 places ─────────────────── */
+/* 1. Inside the Loupe  2. PDF Scan  3. True Cost hero reveal */
+.film-inset {
+  background: var(--color-film);
+  color: #F7F4EC;
+  border-radius: var(--radius-film);
+  position: relative;
+  overflow: hidden;
+  transition: box-shadow 0.3s var(--ease-expo);
+}
+
+.film-inset::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 0%, rgba(198,241,53,0.06), transparent 65%);
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+/* Film grain overlay */
+.film-inset::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+  opacity: 0.03;
+  pointer-events: none;
+  border-radius: inherit;
+  z-index: 0;
+}
+
+.film-inset > * { position: relative; z-index: 1; }
+
+.film-label {
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(247, 244, 236, 0.45);
+}
+
+.film-value {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(247, 244, 236, 0.9);
+}
+
+.film-value-signal {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-signal);
+}
+
+/* ─── Optical Scan-beam animation ─────────────────────────── */
+@keyframes scan-x {
+  0%   { transform: translateX(-100%); opacity: 0; }
+  12%  { opacity: 1; }
+  88%  { opacity: 1; }
+  100% { transform: translateX(1100%); opacity: 0; }
+}
+
+.scan-beam {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 48px;
+  background: linear-gradient(90deg, transparent 0%, rgba(198, 241, 53, 0.18) 70%, var(--color-signal) 100%);
+  box-shadow: 2px 0 16px 2px rgba(198, 241, 53, 0.55);
+  animation: scan-x 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  pointer-events: none;
+  z-index: 20;
+}
+
+@keyframes scan-beam-v {
+  0%   { top: 0; opacity: 0; }
+  15%  { opacity: 1; }
+  85%  { opacity: 1; }
+  100% { top: 100%; opacity: 0; }
+}
+
+.scan-beam-v {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(180deg, rgba(198,241,53,0.8), transparent);
+  box-shadow: 0 0 12px 3px rgba(198,241,53,0.45);
+  animation: scan-beam-v 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  pointer-events: none;
+  z-index: 20;
+}
+
+/* Sweep-highlight on a ledger row update (paper context) */
+@keyframes row-sweep {
+  0%   { background-color: rgba(198, 241, 53, 0); }
+  25%  { background-color: rgba(198, 241, 53, 0.16); }
+  100% { background-color: rgba(198, 241, 53, 0); }
+}
+.row-sweep { animation: row-sweep 500ms cubic-bezier(0.22, 1, 0.36, 1); }
+
+/* ─── Loupe component frame ──────────────────────────────── */
+.loupe-host {
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+  cursor: crosshair;
+}
+
+/* ─── Button primitives ──────────────────────────────────── */
+.btn-ink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: transform 80ms ease, opacity 100ms ease;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  letter-spacing: 0.01em;
+}
+.btn-ink:hover  { opacity: 0.88; }
+.btn-ink:active { transform: scale(0.98); }
+.btn-ink:focus-visible { outline-color: var(--color-signal); }
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-ink);
+  padding: 4px 0;
+  position: relative;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  transition: text-decoration-color 0.2s ease;
+}
+.btn-ghost:hover { text-decoration-color: var(--color-ink); }
+
+/* ─── Progress hairline ──────────────────────────────────── */
+.progress-hairline {
+  height: 1px;
+  background: var(--color-hairline);
+  position: relative;
+  overflow: hidden;
+}
+.progress-hairline-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--color-signal);
+  transition: width 0.5s var(--ease-expo);
+}
+
+/* ─── Rotated stamp (completed states) ───────────────────── */
+.stamp {
+  display: inline-block;
+  transform: rotate(-4deg);
+  border: 1.5px solid currentColor;
+  padding: 3px 8px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border-radius: var(--radius-sm);
+  color: var(--color-charcoal);
+}
+
+.stamp-signal {
+  color: var(--color-signal-ink);
+  border-color: var(--color-signal);
+  background: var(--color-signal-dim);
+}
+
+/* ─── Warn rows ──────────────────────────────────────────── */
+.warn-label { color: var(--color-warn); }
+.warn-row   { border-left: 2px solid var(--color-warn); padding-left: 12px; }
+
+/* ─── Hairline borders ───────────────────────────────────── */
+.hairline        { border: 1px solid var(--color-hairline); }
+.hairline-top    { border-top: 1px solid var(--color-hairline); }
+.hairline-bottom { border-bottom: 1px solid var(--color-hairline); }
+
+/* ─── Custom slider track ────────────────────────────────── */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 1px;
+  background: var(--color-hairline);
+  outline: none;
+  cursor: pointer;
+  border-radius: 0;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  background: var(--color-ink);
+  border-radius: 0;
+  cursor: pointer;
+  border: 2px solid var(--color-paper);
+  box-shadow: 0 0 0 1px var(--color-ink);
+  transition: transform 80ms ease;
+}
+input[type="range"]::-webkit-slider-thumb:active { transform: scale(1.15); }
+input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 2px var(--color-signal); }
+
+/* ─── Scrollbar ──────────────────────────────────────────── */
+::-webkit-scrollbar       { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--color-hairline); border-radius: 2px; }
+
+/* ─── Selection ──────────────────────────────────────────── */
+::selection {
+  background: var(--color-signal-dim);
+  color: var(--color-signal-ink);
+}
+
+/* ─── Reduced motion ─────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* ─── Mobile bottom sheet ────────────────────────────────── */
+@keyframes sheet-up {
+  from { transform: translateY(100%); }
+  to   { transform: translateY(0); }
+}
+.bottom-sheet {
+  animation: sheet-up 0.4s var(--ease-expo) forwards;
+}

@@ -1,50 +1,50 @@
 @import "tailwindcss";
 
 /* ═══════════════════════════════════════════════════════════
-   LOANWISE — RADIOGRAPH & LEDGER DESIGN SYSTEM
-   One signature: the Loupe. Everything else: the Ledger.
+   LOANLY — RADIOGRAPH & LEDGER DESIGN SYSTEM
+   Refined editorial fintech palette, WCAG 2.2 AA contrast,
+   tabular numerals, 2px corners, and hairline structure.
 ═══════════════════════════════════════════════════════════ */
 
 @theme {
-  /* ─── Core palette ─────────────────────────────────────── */
-  --color-paper:      #F7F4EC;   /* warm bone-white — never pure white */
-  --color-paper-dim:  #EFEADC;   /* secondary panel / inset background */
-  --color-ink:        #15140F;   /* near-black text — warm, not blue-black */
-  --color-charcoal:   #55524C;   /* secondary / muted text */
+  --color-paper:      #F7F4EC;
+  --color-paper-dim:  #EFEADC;
+  --color-ink:        #15140F;
+  --color-charcoal:   #4E4B45;   /* Darkened slightly for >=7:1 WCAG AA contrast on #F7F4EC */
   --color-hairline:   rgba(21, 20, 15, 0.14);
-  --color-film:       #1C1B17;   /* dark inset — Loupe, PDF scan, True Cost reveal ONLY */
+  --color-film:       #1C1B17;
   --color-film-line:  rgba(247, 244, 236, 0.14);
-  --color-signal:     #C6F135;   /* electric lime — AI states, active, primary CTA */
+
+  /* Primary Accent: Muted Editorial Teal + Restrained Signal Lime */
+  --color-teal:       #145C5A;
+  --color-teal-dim:   #E6F1F0;
+  --color-signal:     #C6F135;
   --color-signal-dim: #EFFAC2;
-  --color-signal-ink: #2B3300;
-  --color-warn:       #B5541F;   /* rust/amber — hidden costs, caution */
-  --color-critical:   #7A2E22;   /* "Unsustainable" zone only */
+  --color-signal-ink: #222B00;
 
-  /* Comfort / muted risk palette — never saturated traffic-light colors */
-  --color-zone-comfortable: #5C7A52;  /* muted moss */
-  --color-zone-manageable:  #8A8070;  /* warm stone */
-  --color-zone-risky:       #B5541F;  /* = warn */
-  --color-zone-critical:    #7A2E22;  /* = critical */
+  /* Status Colors (WCAG AA compliant on #F7F4EC) */
+  --color-positive:   #3F6A38;
+  --color-warn:       #A64B17;
+  --color-critical:   #8C1D18;
 
-  /* ─── Typography ───────────────────────────────────────── */
+  --color-zone-comfortable: #3F6A38;
+  --color-zone-manageable:  #6D6659;
+  --color-zone-risky:       #A64B17;
+  --color-zone-critical:    #8C1D18;
+
   --font-display: 'Fraunces', 'Georgia', serif;
-  --font-sans:    'Public Sans', system-ui, sans-serif;
+  --font-sans:    'Public Sans', 'Noto Sans Devanagari', system-ui, sans-serif;
   --font-mono:    'IBM Plex Mono', 'Courier New', monospace;
 
-  /* ─── Radius ────────────────────────────────────────────── */
-  --radius-sm:   2px;   /* near-square — ledger default */
-  --radius-film: 14px;  /* loupe + film insets ONLY */
+  --radius-sm:   2px;
+  --radius-film: 14px;
 
-  /* ─── Easing ─────────────────────────────────────────────── */
   --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-settle: cubic-bezier(0.34, 1.56, 0.64, 1); /* overshoot-and-settle for numbers */
+  --ease-settle: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-/* ─── Base Reset ──────────────────────────────────────────── */
 *, *::before, *::after {
   box-sizing: border-box;
-  margin: 0;
-  padding: 0;
 }
 
 html {
@@ -56,6 +56,7 @@ html {
 }
 
 body {
+  margin: 0;
   font-family: var(--font-sans);
   background: var(--color-paper);
   color: var(--color-ink);
@@ -63,42 +64,85 @@ body {
   overflow-x: hidden;
 }
 
+/* ─── Accessibility Utilities (WCAG 2.2 AA) ──────────────── */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.skip-link:focus {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 200;
+  padding: 10px 18px;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  outline: 3px solid var(--color-signal);
+}
+
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-teal);
+  outline-offset: 2px;
+}
+
 /* ─── Typography utilities ──────────────────────────────── */
 .font-display { font-family: var(--font-display); }
 .font-sans    { font-family: var(--font-sans); }
 .font-mono    { font-family: var(--font-mono); }
 
-/* Every currency / date / percentage is always mono */
 [data-mono], .mono {
   font-family: var(--font-mono);
   font-feature-settings: "tnum" 1;
   font-variant-numeric: tabular-nums;
 }
 
-/* Small-caps labels */
 .label-xs {
-  font-family: var(--font-sans);
+  font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--color-charcoal);
-  transition: color 0.2s var(--ease-expo);
 }
 
 .label-xs-signal {
-  font-family: var(--font-sans);
+  font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--color-signal-ink);
   background: var(--color-signal);
-  padding: 2px 7px;
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+  display: inline-block;
+}
+
+/* ─── Ledger primitives ─────────────────────────────────── */
+.ledger-card {
+  background: var(--color-paper);
+  border: 1px solid var(--color-hairline);
   border-radius: var(--radius-sm);
 }
 
-/* ─── Ledger — the dominant surface style ────────────────── */
+.ledger-card-dim {
+  background: var(--color-paper-dim);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-sm);
+}
+
 .ledger-row {
   display: flex;
   justify-content: space-between;
@@ -106,7 +150,6 @@ body {
   padding: 11px 0;
   border-bottom: 1px solid var(--color-hairline);
   gap: 16px;
-  transition: background-color 0.25s var(--ease-expo);
 }
 .ledger-row:last-child { border-bottom: none; }
 
@@ -131,15 +174,58 @@ body {
   color: var(--color-ink);
 }
 
-/* ─── Film inset — used ONLY in 3 places ─────────────────── */
-/* 1. Inside the Loupe  2. PDF Scan  3. True Cost hero reveal */
+/* ─── Responsive Table Wrapper (Container Query) ────────── */
+.responsive-table-wrap {
+  overflow: auto;
+  max-inline-size: 100%;
+  container-type: inline-size;
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-sm);
+  background: var(--color-paper);
+}
+
+@container (width < 680px) {
+  .responsive-table table,
+  .responsive-table thead,
+  .responsive-table tbody,
+  .responsive-table tr,
+  .responsive-table th,
+  .responsive-table td {
+    display: block;
+    width: 100%;
+  }
+  .responsive-table thead {
+    display: none;
+  }
+  .responsive-table tbody tr {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--color-hairline);
+  }
+  .responsive-table tbody td,
+  .responsive-table tbody th {
+    padding: 4px 0 !important;
+    text-align: left !important;
+    border: none !important;
+  }
+  .responsive-table tbody td[data-label]::before {
+    content: attr(data-label) ": ";
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-charcoal);
+    margin-right: 6px;
+  }
+}
+
+/* ─── Film inset — used ONLY in the 3 diagnostic moments ── */
 .film-inset {
   background: var(--color-film);
   color: #F7F4EC;
   border-radius: var(--radius-film);
   position: relative;
   overflow: hidden;
-  transition: box-shadow 0.3s var(--ease-expo);
 }
 
 .film-inset::after {
@@ -151,7 +237,6 @@ body {
   border-radius: inherit;
 }
 
-/* Film grain overlay */
 .film-inset::before {
   content: '';
   position: absolute;
@@ -167,19 +252,19 @@ body {
 .film-inset > * { position: relative; z-index: 1; }
 
 .film-label {
-  font-family: var(--font-sans);
+  font-family: var(--font-mono);
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: rgba(247, 244, 236, 0.45);
+  color: rgba(247, 244, 236, 0.55);
 }
 
 .film-value {
   font-family: var(--font-mono);
   font-size: 13px;
   font-weight: 500;
-  color: rgba(247, 244, 236, 0.9);
+  color: rgba(247, 244, 236, 0.92);
 }
 
 .film-value-signal {
@@ -189,20 +274,16 @@ body {
   color: var(--color-signal);
 }
 
-/* ─── Optical Scan-beam animation ─────────────────────────── */
+/* ─── Scan-beam animations ──────────────────────────────── */
 @keyframes scan-x {
   0%   { transform: translateX(-100%); opacity: 0; }
   12%  { opacity: 1; }
   88%  { opacity: 1; }
   100% { transform: translateX(1100%); opacity: 0; }
 }
-
 .scan-beam {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 48px;
+  top: 0; bottom: 0; left: 0; width: 48px;
   background: linear-gradient(90deg, transparent 0%, rgba(198, 241, 53, 0.18) 70%, var(--color-signal) 100%);
   box-shadow: 2px 0 16px 2px rgba(198, 241, 53, 0.55);
   animation: scan-x 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
@@ -216,12 +297,9 @@ body {
   85%  { opacity: 1; }
   100% { top: 100%; opacity: 0; }
 }
-
 .scan-beam-v {
   position: absolute;
-  left: 0;
-  right: 0;
-  height: 2px;
+  left: 0; right: 0; height: 2px;
   background: linear-gradient(180deg, rgba(198,241,53,0.8), transparent);
   box-shadow: 0 0 12px 3px rgba(198,241,53,0.45);
   animation: scan-beam-v 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
@@ -229,7 +307,6 @@ body {
   z-index: 20;
 }
 
-/* Sweep-highlight on a ledger row update (paper context) */
 @keyframes row-sweep {
   0%   { background-color: rgba(198, 241, 53, 0); }
   25%  { background-color: rgba(198, 241, 53, 0.16); }
@@ -237,7 +314,7 @@ body {
 }
 .row-sweep { animation: row-sweep 500ms cubic-bezier(0.22, 1, 0.36, 1); }
 
-/* ─── Loupe component frame ──────────────────────────────── */
+/* ─── Loupe frame ───────────────────────────────────────── */
 .loupe-host {
   position: relative;
   overflow: hidden;
@@ -245,28 +322,90 @@ body {
   cursor: crosshair;
 }
 
-/* ─── Button primitives ──────────────────────────────────── */
+/* ─── Button primitives ─────────────────────────────────── */
 .btn-ink {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  padding: 12px 24px;
+  min-height: 40px;
+  padding: 10px 20px;
   background: var(--color-ink);
   color: var(--color-paper);
   font-family: var(--font-sans);
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 600;
-  border: none;
+  border: 1px solid var(--color-ink);
   border-radius: var(--radius-sm);
   cursor: pointer;
-  transition: transform 80ms ease, opacity 100ms ease;
-  outline: 2px solid transparent;
-  outline-offset: 2px;
-  letter-spacing: 0.01em;
+  transition: transform 80ms ease, opacity 120ms ease, background-color 120ms ease;
+  text-decoration: none;
 }
-.btn-ink:hover  { opacity: 0.88; }
-.btn-ink:active { transform: scale(0.98); }
-.btn-ink:focus-visible { outline-color: var(--color-signal); }
+.btn-ink:hover:not(:disabled) { opacity: 0.88; }
+.btn-ink:active:not(:disabled) { transform: scale(0.98); }
+.btn-ink:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.btn-teal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 10px 20px;
+  background: var(--color-teal);
+  color: #F7F4EC;
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 600;
+  border: 1px solid var(--color-teal);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: opacity 120ms ease;
+  text-decoration: none;
+}
+.btn-teal:hover:not(:disabled) { opacity: 0.9; }
+
+.btn-paper {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 8px 16px;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: border-color 120ms ease, background-color 120ms ease;
+  text-decoration: none;
+}
+.btn-paper:hover:not(:disabled) {
+  border-color: var(--color-ink);
+  background: var(--color-paper-dim);
+}
+
+.btn-signal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 8px 16px;
+  background: var(--color-signal);
+  color: var(--color-signal-ink);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid rgba(43, 51, 0, 0.25);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: opacity 120ms ease;
+}
+.btn-signal:hover:not(:disabled) { opacity: 0.9; }
 
 .btn-ghost {
   display: inline-flex;
@@ -276,41 +415,26 @@ body {
   border: none;
   cursor: pointer;
   font-family: var(--font-sans);
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 500;
   color: var(--color-ink);
-  padding: 4px 0;
-  position: relative;
+  padding: 6px 4px;
   text-decoration: underline;
   text-decoration-color: transparent;
   transition: text-decoration-color 0.2s ease;
 }
 .btn-ghost:hover { text-decoration-color: var(--color-ink); }
 
-/* ─── Progress hairline ──────────────────────────────────── */
-.progress-hairline {
-  height: 1px;
-  background: var(--color-hairline);
-  position: relative;
-  overflow: hidden;
-}
-.progress-hairline-fill {
-  position: absolute;
-  inset: 0 auto 0 0;
-  background: var(--color-signal);
-  transition: width 0.5s var(--ease-expo);
-}
-
-/* ─── Rotated stamp (completed states) ───────────────────── */
+/* ─── Stamps & Confidence Badges ────────────────────────── */
 .stamp {
   display: inline-block;
-  transform: rotate(-4deg);
+  transform: rotate(-2deg);
   border: 1.5px solid currentColor;
-  padding: 3px 8px;
+  padding: 2px 8px;
   font-family: var(--font-mono);
   font-size: 10px;
   font-weight: 600;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   border-radius: var(--radius-sm);
   color: var(--color-charcoal);
@@ -318,24 +442,58 @@ body {
 
 .stamp-signal {
   color: var(--color-signal-ink);
-  border-color: var(--color-signal);
+  border-color: rgba(43, 51, 0, 0.35);
   background: var(--color-signal-dim);
 }
 
-/* ─── Warn rows ──────────────────────────────────────────── */
+.conf-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  border: 1px solid currentColor;
+}
+.conf-H { color: #2F5B29; background: rgba(63, 106, 56, 0.1); }
+.conf-M { color: #7C440F; background: rgba(166, 75, 23, 0.1); }
+.conf-L { color: #8C1D18; background: rgba(140, 29, 24, 0.1); }
+
+/* ─── Native <dialog> scroll containment ────────────────── */
+dialog {
+  margin: auto;
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-sm);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  padding: 0;
+  max-width: min(680px, calc(100vw - 24px));
+  max-height: calc(100vh - 32px);
+}
+dialog:modal {
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  background: rgba(21, 20, 15, 0.72);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* ─── Warn & Hairline helpers ───────────────────────────── */
 .warn-label { color: var(--color-warn); }
 .warn-row   { border-left: 2px solid var(--color-warn); padding-left: 12px; }
 
-/* ─── Hairline borders ───────────────────────────────────── */
 .hairline        { border: 1px solid var(--color-hairline); }
 .hairline-top    { border-top: 1px solid var(--color-hairline); }
 .hairline-bottom { border-bottom: 1px solid var(--color-hairline); }
 
-/* ─── Custom slider track ────────────────────────────────── */
+/* ─── Custom slider track ───────────────────────────────── */
 input[type="range"] {
   -webkit-appearance: none;
   appearance: none;
-  height: 1px;
+  height: 2px;
   background: var(--color-hairline);
   outline: none;
   cursor: pointer;
@@ -343,46 +501,37 @@ input[type="range"] {
 }
 input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   background: var(--color-ink);
   border-radius: 0;
   cursor: pointer;
   border: 2px solid var(--color-paper);
   box-shadow: 0 0 0 1px var(--color-ink);
-  transition: transform 80ms ease;
 }
-input[type="range"]::-webkit-slider-thumb:active { transform: scale(1.15); }
-input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 2px var(--color-signal); }
+input[type="range"]:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 2px var(--color-teal);
+}
 
-/* ─── Scrollbar ──────────────────────────────────────────── */
-::-webkit-scrollbar       { width: 4px; height: 4px; }
+::-webkit-scrollbar       { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--color-hairline); border-radius: 2px; }
 
-/* ─── Selection ──────────────────────────────────────────── */
 ::selection {
   background: var(--color-signal-dim);
   color: var(--color-signal-ink);
 }
 
-/* ─── Reduced motion ─────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
-/* ─── Mobile bottom sheet ────────────────────────────────── */
-@keyframes sheet-up {
-  from { transform: translateY(100%); }
-  to   { transform: translateY(0); }
-}
-.bottom-sheet {
-  animation: sheet-up 0.4s var(--ease-expo) forwards;
-}
-
-/* ─── Print Radiograph Styles ────────────────────────────── */
+/* ─── Print Radiograph & Truth Report Styles ────────────── */
 @media print {
-  header, footer, button, .btn-signal, .btn-paper, .btn-ink {
+  header, footer, nav, .no-print, button, .btn-signal, .btn-paper, .btn-ink, .btn-teal {
     display: none !important;
   }
   body {
@@ -390,7 +539,7 @@ input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 2px 
     color: #000000 !important;
   }
   section {
-    padding: 24px 0 !important;
+    padding: 16px 0 !important;
     break-inside: avoid;
     border-top: 1px solid #CCCCCC !important;
   }
@@ -400,4 +549,3 @@ input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 2px 
     print-color-adjust: exact;
   }
 }
-

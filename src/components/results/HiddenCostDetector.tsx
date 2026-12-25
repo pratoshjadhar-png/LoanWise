@@ -144,12 +144,14 @@ export function HiddenCostDetector({ flags = LENDER_RED_FLAG_LIBRARY.slice(0, 4)
         })}
 
         {/* Good news footer */}
-        <div style={{ padding: '14px 0 10px', display: 'flex', alignItems: 'center', gap: 10 }}>
-          <span style={{ color: '#5C7A52', fontFamily: 'IBM Plex Mono', fontSize: 13 }}>✓</span>
-          <span style={{ fontFamily: 'IBM Plex Mono', fontSize: 12, color: 'var(--color-charcoal)' }}>
-            No documentation duplication or hidden administrative subscription fees detected.
-          </span>
-        </div>
+        {flags.length === 0 && (
+          <div style={{ padding: '14px 0 10px', display: 'flex', alignItems: 'center', gap: 10 }}>
+            <span style={{ color: '#5C7A52', fontFamily: 'IBM Plex Mono', fontSize: 13 }}>✓</span>
+            <span style={{ fontFamily: 'IBM Plex Mono', fontSize: 12, color: 'var(--color-charcoal)' }}>
+              No documentation duplication or hidden administrative subscription fees detected.
+            </span>
+          </div>
+        )}
       </div>
     </div>
   );

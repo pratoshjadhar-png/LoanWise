@@ -12,7 +12,7 @@ import { useAppStore } from '../store/appStore';
 import { calculateAffordability, calculateLoanBreakdown, calculateLoanlyFitScore } from '../engine/financialEngine';
 import { DEMO_LENDERS } from '../engine/demoData';
 import { LoanScanner } from '../components/scanner/LoanScanner';
-import type { LoanEntry } from '../store/appStore';
+import type { LoanEntry } from '../store/storeTypes';
 import type { UserProfile, LoanInput } from '../engine/financialEngine';
 import type { ExtractedLoanFields } from '../ai/aiLayer';
 
@@ -116,7 +116,7 @@ export function AnalysisFlow() {
 
     const allBreakdowns = loanEntries.map((l) => l.breakdown!);
     const withFit = loanEntries.map((l) => {
-      const fit = calculateLoanlyFitScore(l.breakdown!, profile, allBreakdowns);
+      const fit = calculateLoanlyFitScore(l.breakdown!, profile, allBreakdowns, l.input);
       return { ...l, fitScore: fit.score, fitLabel: fit.label };
     });
 

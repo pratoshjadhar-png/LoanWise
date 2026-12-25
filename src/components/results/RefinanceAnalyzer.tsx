@@ -15,6 +15,7 @@ export function RefinanceAnalyzer() {
   const [remainingTenure, setRemainingTenure] = useState(36);
   const [newRate, setNewRate] = useState(10.5);
   const [switchingCost, setSwitchingCost] = useState(6500);
+  const [existingRateType, setExistingRateType] = useState<'floating' | 'fixed'>('floating');
 
   const result = calculateRefinanceComparison({
     existingPrincipal: balance,
@@ -85,6 +86,45 @@ export function RefinanceAnalyzer() {
                     background: 'var(--color-paper-dim)',
                   }}
                 />
+              </div>
+            </div>
+            <div style={{ marginBottom: 20 }}>
+              <span className="label-xs">EXISTING LOAN RATE TYPE</span>
+              <div style={{ display: 'flex', gap: 10, marginTop: 6 }}>
+                <button
+                  onClick={() => setExistingRateType('floating')}
+                  style={{
+                    flex: 1,
+                    padding: '10px 12px',
+                    border: `2px solid ${existingRateType === 'floating' ? 'var(--color-ink)' : 'var(--color-hairline)'}`,
+                    borderRadius: 'var(--radius-sm)',
+                    background: existingRateType === 'floating' ? 'var(--color-paper-dim)' : 'transparent',
+                    cursor: 'pointer',
+                    fontFamily: 'IBM Plex Mono',
+                    fontSize: 11,
+                    fontWeight: 600,
+                    color: 'var(--color-ink)',
+                  }}
+                >
+                  Floating ({existingRateType === 'floating' ? '0% foreclosure' : 'floating'})
+                </button>
+                <button
+                  onClick={() => setExistingRateType('fixed')}
+                  style={{
+                    flex: 1,
+                    padding: '10px 12px',
+                    border: `2px solid ${existingRateType === 'fixed' ? 'var(--color-ink)' : 'var(--color-hairline)'}`,
+                    borderRadius: 'var(--radius-sm)',
+                    background: existingRateType === 'fixed' ? 'var(--color-paper-dim)' : 'transparent',
+                    cursor: 'pointer',
+                    fontFamily: 'IBM Plex Mono',
+                    fontSize: 11,
+                    fontWeight: 600,
+                    color: 'var(--color-ink)',
+                  }}
+                >
+                  Fixed ({existingRateType === 'fixed' ? 'KFS-disclosed fee' : 'fixed'})
+                </button>
               </div>
             </div>
             <div>

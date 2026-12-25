@@ -29,7 +29,7 @@ import {
   LENDER_RED_FLAG_LIBRARY,
 } from '../engine/financialEngine';
 import { DEMO_LENDERS, DEMO_PROFILE } from '../engine/demoData';
-import type { LoanEntry } from '../store/appStore';
+import type { LoanEntry } from '../store/storeTypes';
 
 function Section({
   id,
@@ -298,7 +298,7 @@ KEY QUESTIONS & CHALLENGES:
 
       {/* ── Section 16: Loanly Fit Score Breakdown ── */}
       <Section id="fit-score">
-        <LoanlyFitScore score={fitScoreObj.score} label={fitScoreObj.label} lenderName={selectedLoan.name} />
+        <LoanlyFitScore fit={fitScoreObj} lenderName={selectedLoan.name} />
       </Section>
 
       {/* ── Section 10: True Cost — The Hero Result (Film Inset) ── */}

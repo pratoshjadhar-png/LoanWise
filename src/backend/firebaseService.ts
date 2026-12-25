@@ -1,7 +1,6 @@
 /**
- * Firebase Integration — Authentication & Session Management
- * Provides secure, persistent user sessions for LoanWise.
- * RBI PII compliance: user data stored in Firebase with regional isolation.
+ * Firebase Integration — Safe Lazy Initialization for Auth & Session Management
+ * Never crashes when VITE_FIREBASE_* env vars are absent; clearly reports unconfigured state.
  */
 
 import { initializeApp, getApps, type FirebaseApp } from 'firebase/app';
@@ -25,35 +24,60 @@ const firebaseConfig = {
   measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID,
 };
 
-let app: FirebaseApp;
-if (!getApps().length) {
-  app = initializeApp(firebaseConfig);
-} else {
-  app = getApps()[0];
+export function isFirebaseConfigured(): boolean {
+  return Boolean(firebaseConfig.apiKey && firebaseConfig.projectId && firebaseConfig.appId);
 }
 
-export const auth: Auth = getAuth(app);
+let cachedAuth: Auth | null = null;
 
-// ─── Auth helpers ─────────────────────────────────────────────────────────────
+function getFirebaseAuth(): Auth {
+  if (!isFirebaseConfigured()) {
+    throw new Error('Firebase credentials are not configured in .env.local. Running in local DPDP session mode.');
+  }
+  if (cachedAuth) return cachedAuth;
+
+  const app: FirebaseApp = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+  cachedAuth = getAuth(app);
+  return cachedAuth;
+}
 
 export async function signUp(email: string, password: string): Promise<User> {
-  const cred = await createUserWithEmailAndPassword(auth, email, password);
+  const authInstance = getFirebaseAuth();
+  const cred = await createUserWithEmailAndPassword(authInstance, email, password);
   return cred.user;
 }
 
 export async function signIn(email: string, password: string): Promise<User> {
-  const cred = await signInWithEmailAndPassword(auth, email, password);
+  const authInstance = getFirebaseAuth();
+  const cred = await signInWithEmailAndPassword(authInstance, email, password);
   return cred.user;
 }
 
 export async function logOut(): Promise<void> {
-  await signOut(auth);
+  if (!isFirebaseConfigured()) return;
+  const authInstance = getFirebaseAuth();
+  await signOut(authInstance);
 }
 
 export function onAuthChange(callback: (user: User | null) => void): () => void {
-  return onAuthStateChanged(auth, callback);
+  if (!isFirebaseConfigured()) {
+    callback(null);
+    return () => {};
+  }
+  try {
+    const authInstance = getFirebaseAuth();
+    return onAuthStateChanged(authInstance, callback);
+  } catch {
+    callback(null);
+    return () => {};
+  }
 }
 
 export function getCurrentUser(): User | null {
-  return auth.currentUser;
+  if (!isFirebaseConfigured()) return null;
+  try {
+    return getFirebaseAuth().currentUser;
+  } catch {
+    return null;
+  }
 }

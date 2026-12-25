@@ -1,14 +1,17 @@
 /**
- * LoanComparison — Two loan strips + LoanLoupe (its second and final home).
- * Below: 3-Way static accessible ledger matrix (Section 2.B.4).
+ * LoanComparison — Loan Loupe comparator + multi-lender ledger matrix.
+ * Shows nominal/effective APR, foreclosure legality badge, and mobile-responsive cards.
  */
 
 import { useState } from 'react';
 import { LoanLoupe } from '../loupe/LoanLoupe';
-import type { LoanEntry } from '../../store/appStore';
+import { evaluateForeclosureLegality } from '../../engine/financialEngine';
+import type { LoanEntry } from '../../store/storeTypes';
 
 const INR = (n: number) =>
   new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(n);
+
+const pct = (n: number) => Number(n.toFixed(2)) + '%';
 
 interface LoanComparisonProps {
   loans: LoanEntry[];
@@ -19,6 +22,8 @@ interface LoanComparisonProps {
 const ROWS = [
   { key: 'principal', label: 'Loan Principal', format: INR },
   { key: 'emi', label: 'Monthly EMI', format: INR },
+  { key: 'nominalAprPct', label: 'Nominal APR (IRR)', format: pct },
+  { key: 'effectiveAprPct', label: 'Effective APR', format: pct },
   { key: 'totalInterest', label: 'Total Interest', format: INR },
   { key: 'processingFee', label: 'Processing Fee', format: INR },
   { key: 'trueCost', label: 'True Cost', format: INR },
@@ -26,6 +31,15 @@ const ROWS = [
 ];
 
 export function LoanComparison({ loans, selectedIndex = 0, onSelectLoan }: LoanComparisonProps) {
+  const foreclosureRows = loans.map((l) =>
+    evaluateForeclosureLegality({
+      rateType: l.input.rateType ?? 'floating',
+      borrowerType: l.input.borrowerType ?? 'individual_non_business',
+      foreclosurePct: l.input.foreclosurePct,
+      disclosedInKfs: l.input.disclosedInKfs,
+      outstandingPrincipal: l.breakdown?.principal,
+    })
+  );
   const [loupeIndexA, setLoupeIndexA] = useState(0);
   const [loupeIndexB, setLoupeIndexB] = useState(1);
 
@@ -86,7 +100,7 @@ export function LoanComparison({ loans, selectedIndex = 0, onSelectLoan }: LoanC
       )}
 
       {/* Static 3-Way Ledger Matrix — Accessibility + Multi-offer view */}
-      <div style={{ border: '1px solid var(--color-hairline)', borderRadius: 'var(--radius-sm)', overflow: 'hidden' }}>
+      <div className="responsive-table-wrap" style={{ border: '1px solid var(--color-hairline)', borderRadius: 'var(--radius-sm)', overflow: 'hidden' }}>
         {/* Table Headers */}
         <div
           style={{
@@ -170,6 +184,47 @@ export function LoanComparison({ loans, selectedIndex = 0, onSelectLoan }: LoanC
             </div>
           );
         })}
+
+        {/* Foreclosure Legality Row */}
+        <div style={{ display: 'grid', gridTemplateColumns: `1.2fr repeat(${loans.length}, 1fr)`, borderTop: '2px solid var(--color-ink)' }}>
+          <div style={{ padding: '12px 16px', borderRight: '1px solid var(--color-hairline)', background: 'var(--color-paper)' }}>
+            <span className="label-xs" style={{ color: 'var(--color-warn)' }}>FORECLOSURE / PREPAYMENT LEGALITY (RBI 2025)</span>
+          </div>
+          {loans.map((loan, i) => {
+            const fc = foreclosureRows[i];
+            const ok = !fc.violationDetected;
+            return (
+              <div
+                key={loan.id}
+                style={{
+                  padding: '12px 16px',
+                  borderRight: i < loans.length - 1 ? '1px solid var(--color-hairline)' : 'none',
+                  textAlign: 'right',
+                  background: selectedIndex === i ? 'rgba(198,241,53,0.03)' : 'transparent',
+                }}
+              >
+                <span
+                  style={{
+                    fontFamily: 'IBM Plex Mono',
+                    fontSize: 11,
+                    fontWeight: 600,
+                    color: ok ? '#5C7A52' : 'var(--color-warn)',
+                    background: ok ? 'rgba(92,122,82,0.08)' : 'rgba(181,84,31,0.1)',
+                    padding: '6px 10px',
+                    borderRadius: 'var(--radius-sm)',
+                    border: `1px solid ${ok ? 'rgba(92,122,82,0.3)' : 'rgba(181,84,31,0.3)'}`,
+                    display: 'inline-block',
+                  }}
+                >
+                  {ok ? 'COMPLIANT' : '⚠ VIOLATION'}
+                </span>
+                <p style={{ fontFamily: 'IBM Plex Mono', fontSize: 9, color: 'var(--color-charcoal)', marginTop: 4, lineHeight: 1.4 }}>
+                  {fc.explanation}
+                </p>
+              </div>
+            );
+          })}
+        </div>
       </div>
     </div>
   );

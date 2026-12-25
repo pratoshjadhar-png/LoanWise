@@ -1,0 +1,38 @@
+{
+  "schema_version": "2026-12-25",
+  "country": "IN",
+  "currency": "INR",
+  "disclaimer": "Indicative market reference only. Verify exact contracted terms on the lender's official site and Key Fact Statement (KFS). Never treat [L] figures as confirmed quotes.",
+  "macro_snapshot": {
+    "rbi_repo_rate_pct": 6.00,
+    "previous_repo_pct": 5.50,
+    "repo_effective_from": "2026-12-04",
+    "mpc_stance": "calibrated_tightening",
+    "bank_rate_pct": 6.25,
+    "cpi_oct_2026_pct": 6.09,
+    "fy27_gdp_forecast_pct": 7.5,
+    "confidence": "H"
+  },
+  "benchmarks": [
+    { "bank": "Indian Bank", "name": "RBLR", "value_pct": 8.70, "effective_from": "2026-12-05", "source": { "type": "nse_filing", "url": "https://www.indianbank.in/", "confidence": "H" } },
+    { "bank": "Indian Bank", "name": "MCLR_1Y", "value_pct": 8.95, "effective_from": "2026-12-03", "source": { "type": "nse_filing", "url": "https://www.indianbank.in/", "confidence": "H" } },
+    { "bank": "Bank of Baroda", "name": "BRLLR", "value_pct": 8.65, "effective_from": "2026-12-05", "source": { "type": "bank_site", "url": "https://www.bankofbaroda.in/", "confidence": "M" } },
+    { "bank": "Punjab National Bank", "name": "RLLR", "value_pct": 8.85, "effective_from": "2026-12-05", "source": { "type": "bank_site", "url": "https://www.pnbindia.in/", "confidence": "M" } },
+    { "bank": "State Bank of India", "name": "MCLR_2Y", "value_pct": 9.00, "effective_from": "2026-12-15", "source": { "type": "bank_site", "url": "https://sbi.co.in/", "confidence": "M" } },
+    { "bank": "State Bank of India", "name": "EBLR", "value_pct": 8.65, "effective_from": "2026-12-15", "source": { "type": "aggregator", "url": "https://sbi.co.in/", "confidence": "L" } },
+    { "bank": "Canara Bank", "name": "RLLR", "value_pct": 8.00, "effective_from": "2026-06-12", "source": { "type": "bank_site", "url": "https://canarabank.com/", "confidence": "H" } }
+  ],
+  "regulatory_constants": {
+    "floating_individual_foreclosure_fee_pct": 0.0,
+    "prepayment_directions_effective": "2026-01-01",
+    "digital_cooling_off_min_days": 1,
+    "kfs_min_validity_working_days": 3,
+    "bureau_reporting_days_of_month": [9, 16, 23, 30],
+    "gold_ltv_tiers": [
+      { "max_loan_inr": 250000, "max_ltv_pct": 85 },
+      { "max_loan_inr": 500000, "max_ltv_pct": 80 },
+      { "max_loan_inr": null, "max_ltv_pct": 75 }
+    ]
+  },
+  "unverified_categories": ["two_wheeler", "business_msme", "lap", "las", "agriculture"]
+}

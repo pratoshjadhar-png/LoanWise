@@ -79,7 +79,7 @@ export function redactPIIFromText(text: string): { scrubbedText: string; redacti
   // Indian mobile numbers (+91 / 10-digit starting 6-9)
   replaceAndCount(/(?:\+91[\s-]?)?\b[6-9][0-9]{9}\b/g, '[REDACTED_PHONE]');
   // Explicit account number contexts
-  replaceAndCount(/(?:A\/C|Account\s*(?:No\.?|Number|#)\s*[:\-]?\s*)[0-9X*]{6,18}/gi, 'Account No: [REDACTED_ACCOUNT]');
+  replaceAndCount(/(?:A\/C|Account\s*(?:No\.?|Number|#)\s*[:-]?\s*)[0-9X*]{6,18}/gi, 'Account No: [REDACTED_ACCOUNT]');
 
   return { scrubbedText: result, redactionCount: count };
 }

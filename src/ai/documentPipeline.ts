@@ -261,7 +261,7 @@ export async function analyzeLoanDocument(file: File): Promise<DocumentXRayResul
   const lenderName = findPatternAcrossPages(
     sanitizedPages,
     [
-      /(?:Lender|Bank\s*Name|Issued\s*by)\s*[:\-]\s*([A-Za-z0-9\s.&]{3,45})/i,
+      /(?:Lender|Bank\s*Name|Issued\s*by)\s*[:-]\s*([A-Za-z0-9\s.&]{3,45})/i,
       /\b(State Bank of India|HDFC Bank|ICICI Bank|Axis Bank|Kotak Mahindra Bank|Indian Bank|Bank of Baroda|Punjab National Bank|Canara Bank|IDFC FIRST Bank|Apex Bank|Nova Finance|Urban Credit)\b/i,
     ],
     (m) => m[1]?.trim() || null
@@ -270,7 +270,7 @@ export async function analyzeLoanDocument(file: File): Promise<DocumentXRayResul
   const principal = findPatternAcrossPages(
     sanitizedPages,
     [
-      /(?:Loan\s*Amount|Sanctioned\s*Amount|Principal\s*Amount|Amount\s*Sanctioned)\s*[:\-]?\s*(?:INR|Rs\.?|₹)?\s*([0-9,]+(?:\.[0-9]+)?)/i,
+      /(?:Loan\s*Amount|Sanctioned\s*Amount|Principal\s*Amount|Amount\s*Sanctioned)\s*[:-]?\s*(?:INR|Rs\.?|₹)?\s*([0-9,]+(?:\.[0-9]+)?)/i,
     ],
     (m) => parseINRNumber(m[1])
   );
@@ -278,7 +278,7 @@ export async function analyzeLoanDocument(file: File): Promise<DocumentXRayResul
   const annualRate = findPatternAcrossPages(
     sanitizedPages,
     [
-      /(?:Interest\s*Rate|Rate\s*of\s*Interest|ROI)\s*[:\-]?\s*([0-9]{1,2}(?:\.[0-9]{1,2})?)\s*%/i,
+      /(?:Interest\s*Rate|Rate\s*of\s*Interest|ROI)\s*[:-]?\s*([0-9]{1,2}(?:\.[0-9]{1,2})?)\s*%/i,
     ],
     (m) => {
       const v = Number(m[1]);
@@ -289,7 +289,7 @@ export async function analyzeLoanDocument(file: File): Promise<DocumentXRayResul
   const tenureMonths = findPatternAcrossPages(
     sanitizedPages,
     [
-      /(?:Tenure|Loan\s*Tenure|Number\s*of\s*(?:Monthly\s*)?Installments|EMIs)\s*[:\-]?\s*([0-9]{1,3})\s*(?:months|mos|installments)?/i,
+      /(?:Tenure|Loan\s*Tenure|Number\s*of\s*(?:Monthly\s*)?Installments|EMIs)\s*[:-]?\s*([0-9]{1,3})\s*(?:months|mos|installments)?/i,
       /([0-9]{1,2})\s*years?\s*\(?([0-9]{1,3})\s*months\)?/i,
     ],
     (m) => {
@@ -301,7 +301,7 @@ export async function analyzeLoanDocument(file: File): Promise<DocumentXRayResul
   const emi = findPatternAcrossPages(
     sanitizedPages,
     [
-      /(?:Monthly\s*EMI|EMI\s*Amount|Installment\s*Amount)\s*[:\-]?\s*(?:INR|Rs\.?|₹)?\s*([0-9,]+(?:\.[0-9]+)?)/i,
+      /(?:Monthly\s*EMI|EMI\s*Amount|Installment\s*Amount)\s*[:-]?\s*(?:INR|Rs\.?|₹)?\s*([0-9,]+(?:\.[0-9]+)?)/i,
     ],
     (m) => parseINRNumber(m[1])
   );
@@ -309,26 +309,26 @@ export async function analyzeLoanDocument(file: File): Promise<DocumentXRayResul
   const processingFee = findPatternAcrossPages(
     sanitizedPages,
     [
-      /(?:Processing\s*Fee|Processing\s*Charges?)\s*[:\-]?\s*(?:INR|Rs\.?|₹)?\s*([0-9,]+(?:\.[0-9]+)?)/i,
+      /(?:Processing\s*Fee|Processing\s*Charges?)\s*[:-]?\s*(?:INR|Rs\.?|₹)?\s*([0-9,]+(?:\.[0-9]+)?)/i,
     ],
     (m) => parseINRNumber(m[1])
   );
 
   const gst = findPatternAcrossPages(
     sanitizedPages,
-    [/(?:GST|Goods\s*(?:&|and)\s*Services\s*Tax)\s*(?:@\s*18%)?\s*[:\-]?\s*(?:INR|Rs\.?|₹)?\s*([0-9,]+(?:\.[0-9]+)?)/i],
+    [/(?:GST|Goods\s*(?:&|and)\s*Services\s*Tax)\s*(?:@\s*18%)?\s*[:-]?\s*(?:INR|Rs\.?|₹)?\s*([0-9,]+(?:\.[0-9]+)?)/i],
     (m) => parseINRNumber(m[1])
   );
 
   const insurancePremium = findPatternAcrossPages(
     sanitizedPages,
-    [/(?:Insurance\s*(?:Premium|Charge)|Credit\s*Shield)\s*[:\-]?\s*(?:INR|Rs\.?|₹)?\s*([0-9,]+(?:\.[0-9]+)?)/i],
+    [/(?:Insurance\s*(?:Premium|Charge)|Credit\s*Shield)\s*[:-]?\s*(?:INR|Rs\.?|₹)?\s*([0-9,]+(?:\.[0-9]+)?)/i],
     (m) => parseINRNumber(m[1])
   );
 
   const disclosedAprPct = findPatternAcrossPages(
     sanitizedPages,
-    [/(?:Annual\s*Percentage\s*Rate|APR)\s*[:\-]?\s*([0-9]{1,2}(?:\.[0-9]{1,2})?)\s*%/i],
+    [/(?:Annual\s*Percentage\s*Rate|APR)\s*[:-]?\s*([0-9]{1,2}(?:\.[0-9]{1,2})?)\s*%/i],
     (m) => {
       const v = Number(m[1]);
       return v > 0 && v < 80 ? v : null;
@@ -337,7 +337,7 @@ export async function analyzeLoanDocument(file: File): Promise<DocumentXRayResul
 
   const rateType = findPatternAcrossPages(
     sanitizedPages,
-    [/(?:Rate\s*Type|Interest\s*Type)\s*[:\-]?\s*(Floating|Fixed|Hybrid)/i, /\b(Floating|Fixed)\s*(?:Rate|Interest)\b/i],
+    [/(?:Rate\s*Type|Interest\s*Type)\s*[:-]?\s*(Floating|Fixed|Hybrid)/i, /\b(Floating|Fixed)\s*(?:Rate|Interest)\b/i],
     (m) => (m[1]?.toLowerCase() as RateType) || null
   );
 
@@ -349,25 +349,25 @@ export async function analyzeLoanDocument(file: File): Promise<DocumentXRayResul
 
   const foreclosureClause = findPatternAcrossPages(
     sanitizedPages,
-    [/(?:Foreclosure|Pre-?closure)\s*(?:Charge|Fee|Penalty)?\s*[:\-]?\s*([^.;\n]{3,90})/i],
+    [/(?:Foreclosure|Pre-?closure)\s*(?:Charge|Fee|Penalty)?\s*[:-]?\s*([^.;\n]{3,90})/i],
     (m) => m[1]?.trim() || null
   );
 
   const prepaymentClause = findPatternAcrossPages(
     sanitizedPages,
-    [/(?:Part[\s-]?Prepayment|Prepayment)\s*(?:Charge|Fee|Penalty)?\s*[:\-]?\s*([^.;\n]{3,90})/i],
+    [/(?:Part[\s-]?Prepayment|Prepayment)\s*(?:Charge|Fee|Penalty)?\s*[:-]?\s*([^.;\n]{3,90})/i],
     (m) => m[1]?.trim() || null
   );
 
   const penalChargeClause = findPatternAcrossPages(
     sanitizedPages,
-    [/(?:Penal\s*(?:Charge|Interest)|Late\s*Payment\s*(?:Fee|Charge))\s*[:\-]?\s*([^.;\n]{3,90})/i],
+    [/(?:Penal\s*(?:Charge|Interest)|Late\s*Payment\s*(?:Fee|Charge))\s*[:-]?\s*([^.;\n]{3,90})/i],
     (m) => m[1]?.trim() || null
   );
 
   const sanctionDate = findPatternAcrossPages(
     sanitizedPages,
-    [/(?:Sanction\s*Date|Date\s*of\s*Issue|Effective\s*Date)\s*[:\-]?\s*([0-9]{4}-[0-9]{2}-[0-9]{2}|[0-9]{1,2}\s+[A-Za-z]{3,9}\s+[0-9]{4})/i],
+    [/(?:Sanction\s*Date|Date\s*of\s*Issue|Effective\s*Date)\s*[:-]?\s*([0-9]{4}-[0-9]{2}-[0-9]{2}|[0-9]{1,2}\s+[A-Za-z]{3,9}\s+[0-9]{4})/i],
     (m) => m[1]?.trim() || null
   );
 

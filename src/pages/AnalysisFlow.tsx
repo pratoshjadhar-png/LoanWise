@@ -307,7 +307,7 @@ export function AnalysisFlow() {
                 Scan or enter your loan offer
               </h2>
               <p style={{ fontSize: 14, color: 'var(--color-charcoal)', marginTop: 6 }}>
-                LoanWise extracts terms from sanction letters and agreement PDFs with zero data leakage.
+                LOANLY extracts terms from sanction letters and agreement PDFs with zero data leakage.
               </p>
             </div>
 

@@ -59,7 +59,7 @@ function ProcessLedger() {
     <section id="how-it-works" ref={ref} style={{ padding: '100px 0', background: 'var(--color-paper)' }}>
       <div style={{ maxWidth: 640, margin: '0 auto', padding: '0 24px' }}>
         <motion.p className="label-xs mb-3" initial={{ opacity: 0 }} animate={isInView ? { opacity: 1 } : {}}>
-          WHAT LOANWISE SEES
+          WHAT LOANLY SEES
         </motion.p>
         <motion.h2
           style={{ fontFamily: 'Fraunces, serif', fontSize: 'clamp(28px, 4vw, 40px)', fontWeight: 600, marginBottom: 48, lineHeight: 1.2 }}
@@ -183,7 +183,7 @@ function ProblemSection() {
         {revealed && (
           <div style={{ borderLeft: '3px solid var(--color-signal)', paddingLeft: 20, background: 'rgba(198,241,53,0.06)', padding: '16px 20px' }}>
             <p style={{ fontFamily: 'Fraunces, serif', fontSize: 'clamp(18px, 2.5vw, 26px)', fontWeight: 600, color: 'var(--color-ink)', lineHeight: 1.3 }}>₹{TRUE_COST_DIFF.toLocaleString('en-IN')} extra — just to save ₹{EMI_DIFF.toLocaleString('en-IN')} a month.</p>
-            <p style={{ fontSize: 13, color: 'var(--color-charcoal)', marginTop: 6 }}>Loan B has a lower EMI. Loan A has a lower true cost. LoanWise shows you both sides.</p>
+            <p style={{ fontSize: 13, color: 'var(--color-charcoal)', marginTop: 6 }}>Loan B has a lower EMI. Loan A has a lower true cost. LOANLY shows you both sides.</p>
           </div>
         )}
 
@@ -473,7 +473,7 @@ function FAQsSection() {
   const [openIdx, setOpenIdx] = useState<number | null>(null);
 
   const FAQS = [
-    { q: 'Is LoanWise an EMI calculator?', a: 'No. It is a loan intelligence platform — it scans a loan offer and shows true cost, hidden charges, affordability, scenario impact, and a plain-language recommendation.' },
+    { q: 'Is LOANLY an EMI calculator?', a: 'No. It is a loan intelligence platform — it scans a loan offer and shows true cost, hidden charges, affordability, scenario impact, and a plain-language recommendation.' },
     { q: 'What changed with the RBI repo hike to 6.00%?', a: 'On 4 December 2026 the RBI raised the repo rate to 6.00%. Floating-rate loans may see silent tenure extension at reset — keeping EMI the same while the loan term grows, adding lifetime interest.' },
     { q: 'Are there foreclosure charges on floating-rate loans?', a: 'No. Under RBI Pre-payment Charges Directions 2025 (effective 1 Jan 2026), floating-rate individual non-business loans carry 0% foreclosure/prepayment charges with zero lock-in. Fixed loans may charge only if disclosed in the KFS.' },
     { q: 'Are the bank rates real?', a: 'Researched categories (home, personal, car, education, gold) show indicative benchmarks with [H]/[M]/[L] confidence tags. Five categories are unverified and marked "Data not available". Fictional lenders (Apex Bank, Nova Finance, Urban Credit) are used only in demos.' },
@@ -538,7 +538,7 @@ export function LandingPage() {
                 Your EMI is only half the story.
               </h1>
               <p style={{ fontSize: 16, lineHeight: 1.7, color: 'var(--color-charcoal)', marginBottom: 36, maxWidth: 440 }}>
-                LoanWise scans a loan the way a radiologist scans a body — surfacing the true cost, the hidden charges, and whether it actually fits your finances.
+                LOANLY scans a loan the way a radiologist scans a body — surfacing the true cost, the hidden charges, and whether it actually fits your finances.
               </p>
               <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
                 <button className="btn-ink" onClick={() => navigate('/analyze')}>Analyze My Loan →</button>
@@ -615,7 +615,7 @@ export function LandingPage() {
             </p>
           </div>
         </div>
-        <p style={{ marginTop: 40, fontFamily: 'IBM Plex Mono', fontSize: 10, color: 'var(--color-charcoal)', textAlign: 'center' }}>© 2026 LoanWise · Prototype Edition</p>
+        <p style={{ marginTop: 40, fontFamily: 'IBM Plex Mono', fontSize: 10, color: 'var(--color-charcoal)', textAlign: 'center' }}>© 2026 LOANLY · Prototype Edition</p>
       </footer>
     </div>
   );

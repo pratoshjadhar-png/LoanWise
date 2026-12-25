@@ -173,7 +173,7 @@ export function ResultsDashboard() {
   };
 
   const handleCopyNegotiationBrief = () => {
-    const text = `LOANWISE NEGOTIATION BRIEF
+    const text = `LOANLY NEGOTIATION BRIEF
 Lender: ${selectedLoan.name}
 Loan Amount: ₹${breakdown.principal.toLocaleString('en-IN')}
 Interest Rate: ${selectedLoan.input.annualRate}% | Tenure: ${selectedLoan.input.tenureMonths} Months
@@ -519,7 +519,7 @@ KEY QUESTIONS & CHALLENGES:
           </div>
           <div style={{ maxWidth: 440 }}>
             <p style={{ fontSize: 12, color: 'var(--color-charcoal)', lineHeight: 1.75 }}>
-              Your financial information is private. This prototype does not provide regulated financial advice. Scores shown are internal estimates — not official credit scores. LoanWise never requests bank passwords, UPI PIN, OTP, or card PIN.
+              Your financial information is private. This prototype does not provide regulated financial advice. Scores shown are internal estimates — not official credit scores. LOANLY never requests bank passwords, UPI PIN, OTP, or card PIN.
             </p>
           </div>
         </div>

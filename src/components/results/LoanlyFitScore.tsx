@@ -129,7 +129,7 @@ export function LoanlyFitScore({
       )}
 
       <p style={{ marginTop: 20, paddingTop: 12, borderTop: '1px solid var(--color-hairline)', fontFamily: 'IBM Plex Mono', fontSize: 10, color: 'var(--color-charcoal)', letterSpacing: '0.04em' }}>
-        An internal LoanWise prototype score — not an official credit score.
+        An internal LOANLY prototype score — not an official credit score.
       </p>
     </div>
   );

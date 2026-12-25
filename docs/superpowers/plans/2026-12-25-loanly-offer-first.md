@@ -76,10 +76,10 @@
 - `LoanXRayPage` consumes `createDemoXRayResult()` for the demo action.
 - `source === 'sample'` is visibly labeled as a fictional sample; `source === 'document'` is labeled as an uploaded document.
 
-- [ ] **Step 1: Write a failing server-rendered component test** for the empty upload state that asserts the picker accepts PDF, PNG, JPG/JPEG, TXT, CSV, and Markdown files and the sample action remains available.
-- [ ] **Step 2: Run** `npm test -- tests/loanXRayPage.test.tsx`; expected: FAIL because the current picker only accepts PDFs.
-- [ ] **Step 3: Implement** matching `accept` formats, inline accessible upload errors, a real (non-delayed) sample action, visible source/provenance labels, distinct extracted/calculated APR fields, and an intrinsic responsive report grid using the existing visual tokens.
-- [ ] **Step 4: Run** `npm test -- tests/loanXRayPage.test.tsx`; expected: PASS.
+- [x] **Step 1: Write a failing server-rendered component test** for the empty upload state that asserts the picker accepts PDF, PNG, JPG/JPEG, TXT, CSV, and Markdown files and the sample action remains available.
+- [x] **Step 2: Run** `npm test -- tests/loanXRayPage.test.tsx`; expected: FAIL because the current picker only accepts PDFs.
+- [x] **Step 3: Implement** matching `accept` formats, inline accessible upload errors, a real (non-delayed) sample action, visible source/provenance labels, distinct extracted/calculated APR fields, and an intrinsic responsive report grid using the existing visual tokens.
+- [x] **Step 4: Run** `npm test -- tests/loanXRayPage.test.tsx`; expected: PASS.
 - [ ] **Step 5: Perform browser QA** at 1440px, 820px, and 390px: open the homepage, activate “Inspect my offer”, try the sample report, start a new scan, and upload a disguised/invalid PDF. Expected: route works, sample provenance is visible, no horizontal overflow, the inline error appears, and the page is usable again after failure.
-- [ ] **Step 6: Run** `npm test -- --run`, `npx tsc --noEmit -p tsconfig.app.json`, `npm run lint`, and `npm run build`; expected: all pass.
-- [ ] **Step 7: Commit** as `fix: clarify and harden the Loan X-Ray report`.
+- [x] **Step 6: Run** `npm test -- --run`, `npx tsc --noEmit -p tsconfig.app.json`, `npm run lint`, and `npm run build`; expected: all pass.
+- [x] **Step 7: Commit** as `fix: clarify and harden the Loan X-Ray report`.

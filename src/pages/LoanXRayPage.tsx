@@ -1,106 +1,200 @@
-/**
- * LoanXRayPage — Section 3: Loan X-Ray
- * Document parsing and truth-checking workspace.
- * Features: PDF.js extraction, clause highlighting, KFS reconciliation,
- * and Truth Report generation.
- */
-
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useAppStore } from '../store/appStore';
 import { analyzeLoanDocument } from '../ai/documentPipeline';
+import { createDemoXRayResult } from '../ai/demoXRayResult';
 import { formatINR } from '../engine/financialEngine';
 import type { DocumentXRayResult } from '../ai/documentPipeline';
 
+type LoanXRayReportProps = {
+  result: DocumentXRayResult;
+  onStartNewScan: () => void;
+};
+
+function displayMoney(value: number | null, missing: string): string {
+  return value === null || !Number.isFinite(value) ? missing : formatINR(value);
+}
+
+function displayPercentage(value: number | null, missing: string): string {
+  return value === null || !Number.isFinite(value) ? missing : `${value.toFixed(2)}%`;
+}
+
+export function LoanXRayReport({ result, onStartNewScan }: LoanXRayReportProps) {
+  const isSample = result.source === 'sample';
+  const sourceLabel = isSample ? 'FICTIONAL SAMPLE' : 'UPLOADED DOCUMENT';
+
+  return (
+    <div
+      style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))',
+        gap: 32,
+        alignItems: 'start',
+      }}
+    >
+      <section>
+        <div style={{ background: 'white', border: '1px solid var(--color-hairline)', borderRadius: 'var(--radius-sm)', padding: 'clamp(20px, 4vw, 32px)', marginBottom: 32 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16, flexWrap: 'wrap', marginBottom: 24 }}>
+            <div style={{ minWidth: 0 }}>
+              <h2 style={{ fontSize: 20, fontWeight: 700 }}>Extraction Summary</h2>
+              <p style={{ fontSize: 12, color: 'var(--color-charcoal)', overflowWrap: 'anywhere' }}>
+                File: {result.fileName} • {result.pageCount} {result.pageCount === 1 ? 'page' : 'pages'}
+              </p>
+            </div>
+            <span style={{ fontSize: 10, padding: '6px 9px', background: 'var(--color-paper-dim)', border: '1px solid var(--color-hairline)', borderRadius: 4, fontFamily: 'IBM Plex Mono' }}>
+              {result.extractionEngine === 'sample_data' ? 'SAMPLE DATA' : result.extractionEngine}
+            </span>
+          </div>
+
+          <div
+            role="note"
+            style={{ marginBottom: 24, padding: 16, borderRadius: 'var(--radius-sm)', border: '1px solid var(--color-hairline)', background: 'var(--color-paper-dim)' }}
+          >
+            <p className="label-xs" style={{ margin: 0 }}>{sourceLabel}</p>
+            <p style={{ margin: '6px 0 0', fontSize: 13, color: 'var(--color-charcoal)' }}>
+              {isSample
+                ? 'Illustration only — NOT A LENDER OFFER. These figures are fictional and do not describe a real offer.'
+                : 'Values below are extracted from your uploaded document where found; calculated figures are shown separately.'}
+            </p>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 160px), 1fr))', gap: 20, marginBottom: 32 }}>
+            <div style={{ borderTop: '1px solid var(--color-hairline)', paddingTop: 12 }}>
+              <p className="label-xs">{isSample ? 'PRINCIPAL (SAMPLE INPUT)' : 'PRINCIPAL (EXTRACTED)'}</p>
+              <p style={{ fontFamily: 'IBM Plex Mono', fontSize: 18, fontWeight: 600 }}>{displayMoney(result.extractedFields.principal.value, 'Not found')}</p>
+            </div>
+            <div style={{ borderTop: '1px solid var(--color-hairline)', paddingTop: 12 }}>
+              <p className="label-xs">{isSample ? 'SAMPLE EMI (ENGINE-CALCULATED)' : 'EMI (EXTRACTED)'}</p>
+              <p style={{ fontFamily: 'IBM Plex Mono', fontSize: 18, fontWeight: 600 }}>{displayMoney(result.extractedFields.emi.value, 'Not found')}</p>
+            </div>
+            <div style={{ borderTop: '1px solid var(--color-hairline)', paddingTop: 12 }}>
+              <p className="label-xs">{isSample ? 'ANNUAL RATE (SAMPLE INPUT)' : 'ANNUAL RATE (EXTRACTED)'}</p>
+              <p style={{ fontFamily: 'IBM Plex Mono', fontSize: 18, fontWeight: 600 }}>{displayPercentage(result.extractedFields.annualRate.value, 'Not found')}</p>
+            </div>
+          </div>
+
+          <div style={{ background: '#FFF8E1', padding: 'clamp(16px, 3vw, 20px)', borderRadius: 'var(--radius-sm)', border: '1px solid #FFECB3' }}>
+            <h3 style={{ fontSize: 14, fontWeight: 700, marginBottom: 12, color: '#FF8F00' }}>Reconciliation Check</h3>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 160px), 1fr))', gap: 16 }}>
+              <div>
+                <p className="label-xs">{isSample ? 'APR shown in sample' : 'APR disclosed in document'}</p>
+                <p style={{ fontSize: 20, fontWeight: 800 }}>{displayPercentage(result.extractedFields.disclosedAprPct.value, 'Not found')}</p>
+              </div>
+              <div>
+                <p className="label-xs">Calculated effective APR</p>
+                <p style={{ fontSize: 20, fontWeight: 800 }}>{displayPercentage(result.computedMetrics.computedEffectiveAprPct, 'Not calculated')}</p>
+              </div>
+              <div>
+                <p className="label-xs">Calculated nominal APR</p>
+                <p style={{ fontSize: 20, fontWeight: 800 }}>{displayPercentage(result.computedMetrics.computedNominalAprPct, 'Not calculated')}</p>
+              </div>
+              <div>
+                <p className="label-xs">Calculated net disbursal</p>
+                <p style={{ fontSize: 18, fontWeight: 700 }}>{displayMoney(result.computedMetrics.netDisbursed, 'Not calculated')}</p>
+              </div>
+            </div>
+          </div>
+
+          {result.warnings.length > 0 && (
+            <section aria-label="Review notes" style={{ marginTop: 24 }}>
+              <h3 style={{ fontSize: 14, fontWeight: 700, marginBottom: 8 }}>Review notes</h3>
+              <ul style={{ margin: 0, paddingInlineStart: 20, color: 'var(--color-charcoal)' }}>
+                {result.warnings.map((warning, index) => <li key={`${result.docId}-warning-${index}`} style={{ marginBottom: 6 }}>{warning}</li>)}
+              </ul>
+            </section>
+          )}
+        </div>
+
+        <div style={{ background: 'white', border: '1px solid var(--color-hairline)', borderRadius: 'var(--radius-sm)', padding: 'clamp(20px, 4vw, 32px)' }}>
+          <h3 style={{ fontSize: 14, fontWeight: 700, marginBottom: 20 }}>Critical Clause Highlights</h3>
+          {result.clauses.length === 0 ? (
+            <p style={{ color: 'var(--color-charcoal)' }}>No clauses were extracted from this document.</p>
+          ) : result.clauses.map((clause) => (
+            <div key={clause.id} style={{ marginBottom: 16, padding: 16, borderLeft: `4px solid ${clause.riskLevel === 'high' ? 'var(--color-warn)' : '#81C784'}`, background: 'var(--color-paper-dim)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 4 }}>
+                <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.05em' }}>{clause.clauseNumber} • PAGE {clause.pageNumber}</span>
+                <span style={{ fontSize: 10, padding: '2px 6px', background: 'white', borderRadius: 4 }}>Risk: {clause.riskLevel}</span>
+              </div>
+              <p style={{ fontSize: 13, margin: 0, fontStyle: 'italic', overflowWrap: 'anywhere' }}>“{clause.snippet}”</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <aside>
+        <div style={{ background: 'var(--color-ink)', color: 'var(--color-paper)', padding: 24, borderRadius: 'var(--radius-sm)' }}>
+          <h3 style={{ fontSize: 16, fontWeight: 600, marginBottom: 16 }}>Truth Report</h3>
+          <div style={{ marginBottom: 20 }}>
+            <p style={{ fontSize: 11, opacity: 0.7 }}>STATUS</p>
+            <p style={{ fontSize: 13, fontWeight: 600 }}>Ready to review</p>
+          </div>
+          <div style={{ marginBottom: 20 }}>
+            <p style={{ fontSize: 11, opacity: 0.7 }}>REVIEW NOTES</p>
+            <p style={{ fontSize: 13, fontWeight: 600 }}>{result.warnings.length} {result.warnings.length === 1 ? 'note' : 'notes'}</p>
+          </div>
+          {result.requiresUserConfirmation && (
+            <p style={{ fontSize: 12, lineHeight: 1.5 }}>Review extracted values against your original document before relying on this report.</p>
+          )}
+          <button
+            type="button"
+            onClick={() => window.print()}
+            style={{ width: '100%', padding: 12, background: 'white', color: 'var(--color-ink)', border: 'none', borderRadius: 4, fontFamily: 'IBM Plex Mono', fontWeight: 700, cursor: 'pointer' }}
+          >
+            Export Truth Report
+          </button>
+          <button
+            type="button"
+            onClick={onStartNewScan}
+            style={{ width: '100%', marginTop: 12, padding: 10, background: 'transparent', color: 'white', border: '1px solid rgba(255,255,255,0.3)', borderRadius: 4, fontFamily: 'IBM Plex Mono', fontSize: 11, cursor: 'pointer' }}
+          >
+            Start New Scan
+          </button>
+        </div>
+      </aside>
+    </div>
+  );
+}
+
 export function LoanXRayPage() {
   const { dispatch } = useAppStore();
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
   const [currentResult, setCurrentResult] = useState<DocumentXRayResult | null>(null);
 
-  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+  const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const input = event.currentTarget;
+    const file = input.files?.[0];
     if (!file) return;
 
+    setUploadError(null);
     setIsAnalyzing(true);
     try {
       const result = await analyzeLoanDocument(file);
       setCurrentResult(result);
       dispatch({ type: 'ADD_XRAY_RESULT', result });
-    } catch {
-      alert('Analysis failed. Please try a standard KFS PDF.');
+    } catch (error) {
+      setUploadError(
+        error instanceof Error
+          ? error.message
+          : 'We could not analyze this file. Choose a supported document and try again.',
+      );
     } finally {
+      input.value = '';
       setIsAnalyzing(false);
     }
   };
 
-  const handleDemo = async () => {
-    setIsAnalyzing(true);
-    setTimeout(() => {
-      const demoResult: DocumentXRayResult = {
-        source: 'sample',
-        docId: `XRAY-DEMO-${Date.now()}`,
-        fileName: 'Apex_Bank_Sanction_KFS.pdf',
-        fileSizeBytes: 1024 * 450,
-        docType: 'sanction_letter',
-        docTypeConfidence: 0.98,
-        pageCount: 4,
-        piiRedactionCount: 12,
-        pages: [],
-        extractedFields: {
-          principal: { value: 500000, pageNumber: 1, confidence: 'H' },
-          annualRate: { value: 10.5, pageNumber: 1, confidence: 'H' },
-          tenureMonths: { value: 36, pageNumber: 1, confidence: 'H' },
-          emi: { value: 16251, pageNumber: 1, confidence: 'H' },
-          processingFee: { value: 5000, pageNumber: 1, confidence: 'H' },
-          gst: { value: 900, pageNumber: 1, confidence: 'H' },
-          rateType: { value: 'floating', pageNumber: 1, confidence: 'H' },
-          lenderName: { value: 'Apex Bank', pageNumber: 1, confidence: 'H' },
-          insurancePremium: { value: 0, pageNumber: 1, confidence: 'H' },
-          disclosedAprPct: { value: 11.45, pageNumber: 1, confidence: 'H' },
-          benchmark: { value: 'EBLR', pageNumber: 1, confidence: 'H' },
-          foreclosureClause: { value: '0% foreclosure', pageNumber: 2, confidence: 'H' },
-          prepaymentClause: { value: '0% prepayment', pageNumber: 2, confidence: 'H' },
-          penalChargeClause: { value: 'None', pageNumber: 2, confidence: 'H' },
-          sanctionDate: { value: '2026-12-01', pageNumber: 1, confidence: 'H' }
-        },
-        computedMetrics: {
-          computedEffectiveAprPct: 11.45,
-          computedNominalAprPct: 10.5,
-          computedEmi: 16251,
-          netDisbursed: 494100
-        },
-        clauses: [
-          {
-            id: 'c1',
-            clauseNumber: 'CL-1',
-            title: 'Repayment Schedule',
-            snippet: 'Repayable in 36 monthly installments...',
-            plainExplanation: 'Standard repayment terms',
-            ruleCitation: 'RBI Guidelines 2025',
-            riskLevel: 'low',
-            pageNumber: 1
-          },
-          {
-            id: 'c2',
-            clauseNumber: 'CL-2',
-            title: 'Foreclosure Policy',
-            snippet: '0% foreclosure charges applicable as per RBI guidelines for floating rate loans.',
-            plainExplanation: 'Complies with zero-foreclosure rule.',
-            ruleCitation: 'RBI Prepayment Norms 2025',
-            riskLevel: 'low',
-            pageNumber: 2
-          }
-        ],
-        inconsistencies: [],
-        warnings: [
-          'Interest rate verified before Dec 2026 hike. Bank may have updated benchmark.'
-        ],
-        extractionEngine: 'sample_data',
-        requiresUserConfirmation: false
-      };
-      setCurrentResult(demoResult);
-      dispatch({ type: 'ADD_XRAY_RESULT', result: demoResult });
-      setIsAnalyzing(false);
-    }, 1500);
+  const handleDemo = () => {
+    const demoResult = createDemoXRayResult();
+    setUploadError(null);
+    setCurrentResult(demoResult);
+    dispatch({ type: 'ADD_XRAY_RESULT', result: demoResult });
+  };
+
+  const handleStartNewScan = () => {
+    setCurrentResult(null);
+    setUploadError(null);
+    if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
   return (
@@ -112,137 +206,78 @@ export function LoanXRayPage() {
             Loan X-Ray
           </h1>
           <p style={{ fontSize: 16, color: 'var(--color-charcoal)', marginTop: 8, maxWidth: 600 }}>
-            Upload your Key Fact Statement (KFS) or Sanction Letter. We redact PII locally and truth-test the lender's math.
+            Upload a Key Fact Statement, sanction letter, or loan agreement. Extracted values are shown separately from LOANLY calculations.
           </p>
         </header>
 
         {!currentResult ? (
-          <div style={{ 
-            border: '2px dashed var(--color-hairline)', 
-            borderRadius: 'var(--radius-md)', 
-            padding: '80px 40px', 
-            textAlign: 'center',
-            background: 'var(--color-paper-dim)'
-          }}>
-            <input 
-              type="file" 
-              accept=".pdf" 
-              onChange={handleFileUpload} 
-              style={{ display: 'none' }} 
+          <section
+            aria-labelledby="xray-upload-heading"
+            style={{
+              border: '2px dashed var(--color-hairline)',
+              borderRadius: 'var(--radius-md)',
+              padding: 'clamp(32px, 8vw, 80px) clamp(16px, 5vw, 40px)',
+              textAlign: 'center',
+              background: 'var(--color-paper-dim)',
+            }}
+          >
+            <h2 id="xray-upload-heading" style={{ fontFamily: 'Fraunces, serif', fontSize: 24, marginBottom: 16 }}>Inspect an existing offer</h2>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".pdf,.png,.jpg,.jpeg,.txt,.csv,.md"
+              onChange={handleFileUpload}
+              style={{ display: 'none' }}
               id="xray-upload"
+              aria-hidden="true"
+              tabIndex={-1}
               disabled={isAnalyzing}
             />
-            <label 
-              htmlFor="xray-upload" 
-              style={{ 
-                display: 'inline-block', 
-                padding: '16px 32px', 
-                background: 'var(--color-ink)', 
-                color: 'var(--color-paper)', 
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={isAnalyzing}
+              aria-describedby="xray-upload-help"
+              style={{
+                display: 'inline-block',
+                padding: '16px 32px',
+                background: 'var(--color-ink)',
+                color: 'var(--color-paper)',
+                border: 'none',
                 borderRadius: 'var(--radius-sm)',
                 fontFamily: 'IBM Plex Mono',
                 fontWeight: 600,
                 cursor: isAnalyzing ? 'wait' : 'pointer',
-                opacity: isAnalyzing ? 0.7 : 1
+                opacity: isAnalyzing ? 0.7 : 1,
               }}
             >
-              {isAnalyzing ? 'Analyzing Document...' : 'Upload PDF (Redacted Locally)'}
-            </label>
-            <p style={{ marginTop: 20, fontSize: 13, color: 'var(--color-charcoal)' }}>
-              Supports KFS, Sanction Letters, and Loan Agreements. <br/>
-              No data leaves your device unless you opt-in to cloud analysis.
+              {isAnalyzing ? 'Analyzing Document...' : 'Choose a loan document'}
+            </button>
+            <p id="xray-upload-help" style={{ marginTop: 20, fontSize: 13, color: 'var(--color-charcoal)' }}>
+              Supports PDF, PNG, JPG, TXT, CSV, and Markdown files. Text extraction is local; image OCR is unavailable, so image fields may remain blank.
+              <br />No values are guessed when they are missing from the document.
             </p>
-            <button 
+            {uploadError && (
+              <p id="xray-upload-error" role="alert" style={{ margin: '20px auto 0', maxWidth: 620, padding: 14, border: '1px solid var(--color-warn)', borderRadius: 'var(--radius-sm)', color: 'var(--color-ink)', background: 'var(--color-paper)', textAlign: 'left' }}>
+                {uploadError}
+              </p>
+            )}
+            <p aria-live="polite" style={{ minHeight: 20, margin: '12px 0 0', fontSize: 13, color: 'var(--color-charcoal)' }}>
+              {isAnalyzing ? 'Analyzing document…' : ''}
+            </p>
+            <button
+              type="button"
               onClick={handleDemo}
               disabled={isAnalyzing}
-              style={{ marginTop: 40, background: 'none', border: 'none', color: 'var(--color-ink)', textDecoration: 'underline', cursor: 'pointer', fontSize: 12, fontFamily: 'IBM Plex Mono' }}
+              style={{ marginTop: 28, padding: 10, background: 'none', border: 'none', color: 'var(--color-ink)', textDecoration: 'underline', cursor: 'pointer', fontSize: 12, fontFamily: 'IBM Plex Mono' }}
             >
               Try with demo document
             </button>
-          </div>
+          </section>
         ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 350px', gap: 32 }}>
-            <section>
-              <div style={{ background: 'white', border: '1px solid var(--color-hairline)', borderRadius: 'var(--radius-sm)', padding: 32, marginBottom: 32 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 24 }}>
-                  <div>
-                    <h2 style={{ fontSize: 20, fontWeight: 700 }}>Extraction Summary</h2>
-                    <p style={{ fontSize: 12, color: 'var(--color-charcoal)' }}>File: {currentResult.fileName} • {currentResult.pageCount} Pages</p>
-                  </div>
-                  <div style={{ textAlign: 'right' }}>
-                    <span style={{ fontSize: 10, padding: '4px 8px', background: '#E0E0E0', borderRadius: 4, fontFamily: 'IBM Plex Mono' }}>{currentResult.extractionEngine}</span>
-                  </div>
-                </div>
-
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 20, marginBottom: 32 }}>
-                  <div style={{ borderTop: '1px solid var(--color-hairline)', paddingTop: 12 }}>
-                    <p className="label-xs">PRINCIPAL</p>
-                    <p style={{ fontFamily: 'IBM Plex Mono', fontSize: 18, fontWeight: 600 }}>{formatINR(currentResult.extractedFields.principal.value || 0)}</p>
-                  </div>
-                  <div style={{ borderTop: '1px solid var(--color-hairline)', paddingTop: 12 }}>
-                    <p className="label-xs">EMI (EXTRACTED)</p>
-                    <p style={{ fontFamily: 'IBM Plex Mono', fontSize: 18, fontWeight: 600 }}>{formatINR(currentResult.extractedFields.emi.value || 0)}</p>
-                  </div>
-                  <div style={{ borderTop: '1px solid var(--color-hairline)', paddingTop: 12 }}>
-                    <p className="label-xs">ANNUAL RATE</p>
-                    <p style={{ fontFamily: 'IBM Plex Mono', fontSize: 18, fontWeight: 600 }}>{currentResult.extractedFields.annualRate.value}%</p>
-                  </div>
-                </div>
-
-                <div style={{ background: '#FFF8E1', padding: 20, borderRadius: 'var(--radius-sm)', border: '1px solid #FFECB3' }}>
-                  <h3 style={{ fontSize: 14, fontWeight: 700, marginBottom: 12, color: '#FF8F00' }}>Reconciliation Check</h3>
-                  <div style={{ display: 'flex', gap: 24 }}>
-                    <div>
-                      <p className="label-xs">EFFECTIVE APR</p>
-                      <p style={{ fontSize: 24, fontWeight: 800 }}>{(currentResult.computedMetrics.computedEffectiveAprPct || 0).toFixed(2)}%</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div style={{ background: 'white', border: '1px solid var(--color-hairline)', borderRadius: 'var(--radius-sm)', padding: 32 }}>
-                <h3 style={{ fontSize: 14, fontWeight: 700, marginBottom: 20 }}>Critical Clause Highlights</h3>
-                {currentResult.clauses.map(c => (
-                  <div key={c.id} style={{ marginBottom: 16, padding: 16, borderLeft: `4px solid ${c.riskLevel === 'high' ? 'var(--color-warn)' : '#81C784'}`, background: 'var(--color-paper-dim)' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
-                      <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.05em' }}>{c.clauseNumber} • PAGE {c.pageNumber}</span>
-                      <span style={{ fontSize: 10, padding: '2px 6px', background: 'white', borderRadius: 4 }}>Risk: {c.riskLevel}</span>
-                    </div>
-                    <p style={{ fontSize: 13, margin: 0, fontStyle: 'italic' }}>"{c.snippet}"</p>
-                  </div>
-                ))}
-              </div>
-            </section>
-
-            <aside>
-              <div style={{ background: 'var(--color-ink)', color: 'var(--color-paper)', padding: 24, borderRadius: 'var(--radius-sm)', position: 'sticky', top: 100 }}>
-                <h3 style={{ fontSize: 16, fontWeight: 600, marginBottom: 16 }}>Truth Report</h3>
-                <div style={{ marginBottom: 20 }}>
-                  <p style={{ fontSize: 11, opacity: 0.7 }}>STATUS</p>
-                  <p style={{ fontSize: 13, fontWeight: 600 }}>Ready to Download</p>
-                </div>
-                <div style={{ marginBottom: 20 }}>
-                  <p style={{ fontSize: 11, opacity: 0.7 }}>WARNINGS FOUND</p>
-                  <p style={{ fontSize: 13, fontWeight: 600 }}>{currentResult.warnings.length} Active Alerts</p>
-                </div>
-                <button 
-                  onClick={() => window.print()}
-                  style={{ width: '100%', padding: '12px', background: 'white', color: 'var(--color-ink)', border: 'none', borderRadius: 4, fontFamily: 'IBM Plex Mono', fontWeight: 700, cursor: 'pointer' }}
-                >
-                  Export Truth Report
-                </button>
-                <button 
-                  onClick={() => setCurrentResult(null)}
-                  style={{ width: '100%', marginTop: 12, padding: '10px', background: 'transparent', color: 'white', border: '1px solid rgba(255,255,255,0.3)', borderRadius: 4, fontFamily: 'IBM Plex Mono', fontSize: 11, cursor: 'pointer' }}
-                >
-                  Start New Scan
-                </button>
-              </div>
-            </aside>
-          </div>
+          <LoanXRayReport result={currentResult} onStartNewScan={handleStartNewScan} />
         )}
       </div>
     </main>
   );
 }
-

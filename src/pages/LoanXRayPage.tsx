@@ -36,6 +36,7 @@ export function LoanXRayPage() {
     setIsAnalyzing(true);
     setTimeout(() => {
       const demoResult: DocumentXRayResult = {
+        source: 'sample',
         docId: `XRAY-DEMO-${Date.now()}`,
         fileName: 'Apex_Bank_Sanction_KFS.pdf',
         fileSizeBytes: 1024 * 450,
@@ -93,7 +94,7 @@ export function LoanXRayPage() {
         warnings: [
           'Interest rate verified before Dec 2026 hike. Bank may have updated benchmark.'
         ],
-        extractionEngine: 'pdfjs_local',
+        extractionEngine: 'sample_data',
         requiresUserConfirmation: false
       };
       setCurrentResult(demoResult);

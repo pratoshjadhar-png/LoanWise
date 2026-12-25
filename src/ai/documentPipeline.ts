@@ -66,6 +66,7 @@ export interface InconsistencyFinding {
 }
 
 export interface DocumentXRayResult {
+  source: 'document' | 'sample';
   docId: string;
   fileName: string;
   fileSizeBytes: number;
@@ -100,7 +101,7 @@ export interface DocumentXRayResult {
   clauses: ClauseFinding[];
   inconsistencies: InconsistencyFinding[];
   warnings: string[];
-  extractionEngine: 'pdfjs_local' | 'text_local' | 'image_ocr_unavailable' | 'gemini_server_enhanced';
+  extractionEngine: 'pdfjs_local' | 'text_local' | 'image_ocr_unavailable' | 'gemini_server_enhanced' | 'sample_data';
   requiresUserConfirmation: boolean;
 }
 
@@ -503,6 +504,7 @@ export async function analyzeLoanDocument(file: File): Promise<DocumentXRayResul
   });
 
   return {
+    source: 'document',
     docId,
     fileName: file.name,
     fileSizeBytes: file.size,

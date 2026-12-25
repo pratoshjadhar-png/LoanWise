@@ -34,6 +34,7 @@
 **Files:**
 - Create: `src/ai/demoXRayResult.ts`
 - Modify: `src/ai/documentPipeline.ts`
+- Modify: `src/pages/LoanXRayPage.tsx` (mark the existing sample object to satisfy the new source contract until Task 3 replaces it with the helper)
 - Create: `tests/demoXRayResult.test.ts`
 
 **Interfaces:**
@@ -41,11 +42,11 @@
 - `DocumentXRayResult.source` is `'document' | 'sample'`; `extractionEngine` includes `'sample_data'`.
 - Uploaded parser results use `source: 'document'`; demo results use `source: 'sample'` and `extractionEngine: 'sample_data'`.
 
-- [ ] **Step 1: Write a failing test** that calls `createDemoXRayResult()` and asserts `source === 'sample'`, `extractionEngine === 'sample_data'`, and the result’s `computedEmi`, `computedNominalAprPct`, `computedEffectiveAprPct`, `netDisbursed`, and disclosed APR are sourced from `calculateLoanBreakdown(DEMO_LENDERS[0].input)`; assert the sample has an unmistakable sample warning.
-- [ ] **Step 2: Run** `npm test -- tests/demoXRayResult.test.ts`; expected: FAIL because the helper/source contract does not exist.
-- [ ] **Step 3: Implement** the source type and pure sample-result builder. Use engine outputs for all calculated fields and explicitly mark synthetic data; do not change upload parsing.
-- [ ] **Step 4: Run** `npm test -- tests/demoXRayResult.test.ts`; expected: PASS.
-- [ ] **Step 5: Commit** as `fix: derive X-Ray sample metrics from the financial engine`.
+- [x] **Step 1: Write a failing test** that calls `createDemoXRayResult()` and asserts `source === 'sample'`, `extractionEngine === 'sample_data'`, and the result’s `computedEmi`, `computedNominalAprPct`, `computedEffectiveAprPct`, `netDisbursed`, and disclosed APR are sourced from `calculateLoanBreakdown(DEMO_LENDERS[0].input)`; assert the sample has an unmistakable sample warning.
+- [x] **Step 2: Run** `npm test -- tests/demoXRayResult.test.ts`; expected: FAIL because the helper/source contract does not exist.
+- [x] **Step 3: Implement** the source type and pure sample-result builder. Use engine outputs for all calculated fields and explicitly mark synthetic data; do not change upload parsing. Update the current inline sample object’s source/engine fields so the type migration remains compilable; Task 3 will replace that duplicate object with this helper.
+- [x] **Step 4: Run** `npm test -- tests/demoXRayResult.test.ts`; expected: PASS.
+- [x] **Step 5: Commit** as `fix: derive X-Ray sample metrics from the financial engine`.
 
 ### Task 2: Make offer inspection the primary homepage journey
 

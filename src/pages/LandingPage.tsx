@@ -5,7 +5,7 @@
  */
 
 import { useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { motion, useInView, AnimatePresence } from 'framer-motion';
 import { useAppStore } from '../store/appStore';
 import { LoanlyLogo } from '../components/ui/LoanlyLogo';
@@ -97,27 +97,22 @@ function ProcessLedger() {
 
 // ─── RBI Rate-Reset Banner ───────────────────────────────────────────────────
 
-function RBIBanner() {
-  const ref = useRef<HTMLDivElement>(null);
+function OfferCheckRail() {
+  const checks = [
+    { number: '01', label: 'THE DOCUMENT', detail: 'What the offer actually states, with page references where available.' },
+    { number: '02', label: 'THE MATH', detail: 'EMI, fees, APR, and net disbursal recalculated from the stated terms.' },
+    { number: '03', label: 'THE OPEN QUESTIONS', detail: 'Missing or uncertain terms stay visible for you to verify.' },
+  ];
 
   return (
-    <section ref={ref} style={{ padding: '48px 0', background: 'var(--color-paper-dim)', borderTop: '1px solid var(--color-hairline)', borderBottom: '1px solid var(--color-hairline)' }}>
-      <div style={{ maxWidth: 1080, margin: '0 auto', padding: '0 24px' }}>
-        <div style={{ background: 'rgba(181,84,31,0.06)', border: '1px solid rgba(181,84,31,0.25)', borderRadius: 'var(--radius-sm)', padding: '24px 28px', display: 'flex', alignItems: 'flex-start', gap: 16, flexWrap: 'wrap', justifyContent: 'space-between' }}>
-          <div style={{ flex: 1, minWidth: 260 }}>
-            <p className="label-xs" style={{ color: 'var(--color-warn)', marginBottom: 6 }}>RBI RATE UPDATE — 4 DECEMBER 2026</p>
-            <p style={{ fontFamily: 'Fraunces, serif', fontSize: 'clamp(18px, 2vw, 22px)', fontWeight: 600, color: 'var(--color-ink)', marginBottom: 8 }}>Repo rate hiked to <strong style={{ color: 'var(--color-warn)' }}>6.00%</strong> (+50 bps)</p>
-            <p style={{ fontSize: 13, color: 'var(--color-charcoal)', lineHeight: 1.6, margin: 0 }}>
-              Floating-rate borrowers face a <strong>silent tenure extension</strong> at reset — your EMI stays the same but the loan gets longer, adding lifetime interest.
-            </p>
+    <section aria-label="How LOANLY checks an offer" style={{ padding: '20px 0', background: 'var(--color-paper-dim)', borderTop: '1px solid var(--color-hairline)', borderBottom: '1px solid var(--color-hairline)' }}>
+      <div style={{ maxWidth: 1080, margin: '0 auto', padding: '0 24px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))' }}>
+        {checks.map((check) => (
+          <div key={check.number} style={{ padding: '18px 22px', borderLeft: '1px solid var(--color-hairline)' }}>
+            <p className="label-xs" style={{ marginBottom: 7 }}>{check.number} / {check.label}</p>
+            <p style={{ fontSize: 13, color: 'var(--color-charcoal)', lineHeight: 1.55, margin: 0 }}>{check.detail}</p>
           </div>
-          <div style={{ textAlign: 'right', minWidth: 220 }}>
-            <p style={{ fontFamily: 'IBM Plex Mono', fontSize: 14, fontWeight: 600, color: 'var(--color-ink)', margin: 0 }}>₹50L · 20y · 8.00%</p>
-            <p style={{ fontFamily: 'IBM Plex Mono', fontSize: 11, color: 'var(--color-charcoal)', lineHeight: 1.5, marginTop: 4 }}>
-              At 8.75% reset:<br />• Hold EMI → 204→230 mo (+26)<br />• Hold tenure → ₹43,928 EMI
-            </p>
-          </div>
-        </div>
+        ))}
       </div>
     </section>
   );
@@ -138,11 +133,12 @@ function ProblemSection() {
         </motion.p>
         <motion.h2
           ref={ref}
-          style={{ fontFamily: 'Fraunces, serif', fontSize: 'clamp(28px, 4.5vw, 46px)', fontWeight: 600, lineHeight: 1.15, marginBottom: 48, maxWidth: 620, color: 'var(--color-ink)' }}
+          style={{ fontFamily: 'Fraunces, serif', fontSize: 'clamp(28px, 4.5vw, 46px)', fontWeight: 600, lineHeight: 1.15, marginBottom: 14, maxWidth: 620, color: 'var(--color-ink)' }}
           initial={{ opacity: 0, y: 16 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}>
           A lower EMI doesn't always mean a cheaper loan.
         </motion.h2>
+        <p className="label-xs" style={{ marginBottom: 30 }}>FICTIONAL ILLUSTRATION · NOT REAL LENDER OFFERS</p>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-9">
           {[
@@ -174,7 +170,7 @@ function ProblemSection() {
                   </div>
                 </div>
               ) : (
-                <div style={{ borderTop: '1px solid var(--color-hairline)', paddingTop: 14 }}><span style={{ fontFamily: 'IBM Plex Mono', fontSize: 11, color: 'var(--color-charcoal)' }}>Scanning true cost...</span></div>
+                <div style={{ borderTop: '1px solid var(--color-hairline)', paddingTop: 14 }}><span style={{ fontFamily: 'IBM Plex Mono', fontSize: 11, color: 'var(--color-charcoal)' }}>True-cost details are hidden. Reveal the sample to compare.</span></div>
               )}
             </motion.div>
           ))}
@@ -189,7 +185,7 @@ function ProblemSection() {
 
         <div style={{ marginTop: 32, display: 'flex', justifyContent: 'space-between', gap: 12 }}>
           <button className="btn-ink" style={{ flex: 1 }} onClick={() => setRevealed(!revealed)}>{revealed ? 'Hide Cost Scan' : 'Reveal True Cost Scan →'}</button>
-          <button className="label-xs" style={{ background: 'none', border: '1px solid var(--color-hairline)', padding: '12px 18px', borderRadius: 'var(--radius-sm)', cursor: 'pointer', flex: 1 }}>What would your loan cost?</button>
+          <Link className="label-xs" to="/xray" style={{ background: 'none', border: '1px solid var(--color-hairline)', padding: '12px 18px', borderRadius: 'var(--radius-sm)', cursor: 'pointer', flex: 1, textAlign: 'center', textDecoration: 'none' }}>Inspect your own offer →</Link>
         </div>
       </div>
     </section>
@@ -213,15 +209,15 @@ function CategoriesSection() {
           Every category carries its own RBI rulebook — tiered LTV, moratorium capitalization, foreclosure bans. We surface what applies to yours.
         </p>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 16 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 240px), 1fr))', gap: 16 }}>
           {CATEGORIES.map((cat) => {
             const noData = cat.id === 'lap' || cat.id === 'business_msme' || cat.id === 'two_wheeler' || cat.id === 'las' || cat.id === 'agriculture';
             return (
-              <button key={cat.id} style={{ border: '1px solid var(--color-hairline)', background: 'var(--color-paper)', padding: '20px 16px', borderRadius: 'var(--radius-sm)', cursor: 'pointer', textAlign: 'left', display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <article key={cat.id} style={{ border: '1px solid var(--color-hairline)', background: 'var(--color-paper)', padding: '20px 16px', borderRadius: 'var(--radius-sm)', textAlign: 'left', display: 'flex', flexDirection: 'column', gap: 8 }}>
                 <span style={{ fontFamily: 'IBM Plex Mono', fontSize: 11, fontWeight: 600, color: 'var(--color-ink)' }}>{cat.label}</span>
                 <p style={{ fontSize: 11.5, color: 'var(--color-charcoal)', lineHeight: 1.5, margin: 0 }}>{cat.summary}</p>
                 {noData && <span style={{ fontSize: 10, color: 'var(--color-warn)', fontWeight: 600 }}>Data not available — unverified category</span>}
-              </button>
+              </article>
             );
           })}
         </div>
@@ -251,7 +247,7 @@ function XRayPreview() {
               Real PDF.js extraction of sanction letters and Key Fact Statements. Page-level citations, KFS vs computed APR reconciliation, clause risk cards, and a printable Branded Truth Report.
             </p>
             <ul style={{ margin: 0, paddingLeft: 20, color: 'var(--color-charcoal)', fontSize: 13, lineHeight: 1.8 }}>
-              <li>OCR text + field extraction with [p.N] page citations</li>
+              <li>Document text + field extraction with page references where available</li>
               <li>KFS APR vs computed APR reconciliation</li>
               <li>RBI foreclosure &amp; penal-charge legality check</li>
               <li>Printable one-page Branded Truth Report</li>
@@ -277,6 +273,7 @@ function XRayPreview() {
 // ─── AI Advisor Preview ─────────────────────────────────────────────────────
 
 function AIAdvisorPreview() {
+  const { dispatch } = useAppStore();
   const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { once: true, margin: '-80px' });
 
@@ -285,13 +282,13 @@ function AIAdvisorPreview() {
       <div style={{ maxWidth: 1080, margin: '0 auto', padding: '0 24px' }}>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
           <div style={{ background: 'var(--color-paper-dim)', border: '1px solid var(--color-hairline)', padding: '28px', borderRadius: 'var(--radius-sm)' }}>
-            <p style={{ fontFamily: 'IBM Plex Mono', fontSize: 10, letterSpacing: '0.1em', color: 'var(--color-charcoal)', marginBottom: 12 }}>CONVERSATIONAL AI ADVISOR</p>
+            <p style={{ fontFamily: 'IBM Plex Mono', fontSize: 10, letterSpacing: '0.1em', color: 'var(--color-charcoal)', marginBottom: 12 }}>CONVERSATIONAL AI ADVISOR · FICTIONAL SAMPLE</p>
             <div style={{ border: '1px solid var(--color-hairline)', background: 'var(--color-paper)', padding: '18px 20px', borderRadius: 'var(--radius-sm)', fontFamily: 'IBM Plex Mono', fontSize: 11.5, color: 'var(--color-charcoal)', lineHeight: 1.7, marginBottom: 12 }}>
               <p style={{ marginBottom: 6, color: 'var(--color-ink)', fontWeight: 600 }}>User: "Should I pick the lower EMI or the lower total cost?"</p>
-              <p style={{ marginBottom: 6 }}>LOANLY: "Apex Bank's true cost is ₹{TRUE_COST_DIFF.toLocaleString('en-IN')} lower than Nova Finance, even though its EMI is ₹{EMI_DIFF.toLocaleString('en-IN')} higher per month. Over 36 months that's ₹{TRUE_COST_DIFF.toLocaleString('en-IN')} saved."</p>
+              <p style={{ marginBottom: 6 }}>LOANLY: "In this fictional example, Apex’s calculated true cost is ₹{TRUE_COST_DIFF.toLocaleString('en-IN')} lower across the stated terms, while its EMI is ₹{EMI_DIFF.toLocaleString('en-IN')} higher per month."</p>
               <p style={{ marginBottom: 0, color: 'var(--color-charcoal)' }}>• EN/HI supported · every number cites its source</p>
             </div>
-            <button className="btn-ink" style={{ width: '100%' }}>Open AI Advisor →</button>
+            <button className="btn-ink" style={{ width: '100%' }} onClick={() => dispatch({ type: 'SET_AI_ADVISOR_OPEN', open: true })}>Open AI Advisor →</button>
           </div>
           <div>
             <motion.p className="label-xs mb-3" initial={{ opacity: 0 }} animate={isInView ? { opacity: 1 } : {}}>AI ADVISOR</motion.p>
@@ -299,9 +296,9 @@ function AIAdvisorPreview() {
             <p style={{ fontSize: 14, color: 'var(--color-charcoal)', marginBottom: 24, lineHeight: 1.6 }}>
               The conversational advisor reads your document, explains RBI rules in plain language, and never invents a rate. It abstains on non-public queries and flags unverified numbers.
             </p>
-            <div style={{ display: 'flex', gap: 12 }}>
-              <button className="btn-ink">Try in English</button>
-              <button className="label-xs" style={{ background: 'none', border: '1px solid var(--color-hairline)', padding: '12px 18px', borderRadius: 'var(--radius-sm)', cursor: 'pointer' }}>हिंदी में आज़माएँ</button>
+            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+              <button className="btn-ink" onClick={() => { dispatch({ type: 'SET_LANGUAGE', language: 'en' }); dispatch({ type: 'SET_AI_ADVISOR_OPEN', open: true }); }}>Try in English</button>
+              <button className="btn-paper" onClick={() => { dispatch({ type: 'SET_LANGUAGE', language: 'hi' }); dispatch({ type: 'SET_AI_ADVISOR_OPEN', open: true }); }}>हिंदी में आज़माएँ</button>
             </div>
           </div>
         </div>
@@ -323,7 +320,8 @@ function FeaturesSection() {
     <section id="features" ref={ref} style={{ padding: '100px 0', background: 'var(--color-paper)' }}>
       <div style={{ maxWidth: 1080, margin: '0 auto', padding: '0 24px' }}>
         <motion.p className="label-xs mb-3" initial={{ opacity: 0 }} animate={isInView ? { opacity: 1 } : {}}>FEATURES</motion.p>
-        <motion.h2 style={{ fontFamily: 'Fraunces, serif', fontSize: 'clamp(26px, 4vw, 42px)', fontWeight: 600, marginBottom: 72, maxWidth: 520, lineHeight: 1.2 }}>Eight instruments. One clear verdict.</motion.h2>
+        <motion.h2 style={{ fontFamily: 'Fraunces, serif', fontSize: 'clamp(26px, 4vw, 42px)', fontWeight: 600, marginBottom: 16, maxWidth: 520, lineHeight: 1.2 }}>Eight instruments. One clear verdict.</motion.h2>
+        <p style={{ fontSize: 12, color: 'var(--color-charcoal)', marginBottom: 56 }}>Illustrative interface values only. Sample lenders and amounts are fictional, not market offers.</p>
 
         {/* Feature 01 — True Cost Intelligence */}
         <motion.div style={{ borderTop: '1px solid var(--color-hairline)', paddingTop: 40, marginBottom: 64 }} initial={{ opacity: 0 }} animate={isInView ? { opacity: 1 } : {}}>
@@ -370,7 +368,7 @@ function FeaturesSection() {
             <p style={{ fontFamily: 'Fraunces, serif', fontSize: 20, fontWeight: 600, marginBottom: 8 }}>Flagged Clauses Stack</p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 12 }}>
               {[['FORECLOSURE CHARGE — 4%', 'Costs roughly ₹18,400 to close early. Challenge this if floating rate.'], ['LATE PAYMENT PENALTY — ₹500/mo', 'Compounds monthly on delayed EMIs.'], ['BUNDLED INSURANCE — ₹8,200', 'Added to principal unless explicitly declined.']].map((c) => (
-                <div key={c[0]} style={{ borderLeft: '2px solid var(--color-warn)', padding: '8px 12px', background: 'rgba(181,84,31,0.05)', borderRadius: '0 2px 2px 0', cursor: 'pointer' }}>
+                <div key={c[0]} style={{ borderLeft: '2px solid var(--color-warn)', padding: '8px 12px', background: 'rgba(181,84,31,0.05)', borderRadius: '0 2px 2px 0' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <span style={{ fontFamily: 'IBM Plex Mono', fontSize: 11, fontWeight: 600, color: 'var(--color-warn)' }}>{c[0]}</span>
                     <span style={{ fontFamily: 'IBM Plex Mono', fontSize: 10, color: 'var(--color-charcoal)' }}>▼</span>
@@ -387,7 +385,7 @@ function FeaturesSection() {
             <p style={{ fontFamily: 'Fraunces, serif', fontSize: 20, fontWeight: 600, marginBottom: 8 }}>Sanction Letter OCR</p>
             <div style={{ border: '1px dashed var(--color-hairline)', padding: '24px 16px', textAlign: 'center', background: 'var(--color-paper-dim)', borderRadius: 'var(--radius-sm)', marginTop: 12 }}>
               <p style={{ fontFamily: 'IBM Plex Mono', fontSize: 11, fontWeight: 600, color: 'var(--color-ink)' }}>⌖ DROP SANCTION LETTER HERE</p>
-              <p style={{ fontSize: 11, color: 'var(--color-charcoal)', marginTop: 4 }}>PDF, PNG, JPG under 10MB · Zero data retention</p>
+              <p style={{ fontSize: 11, color: 'var(--color-charcoal)', marginTop: 4 }}>PDF, PNG, JPG, TXT, CSV, MD · 10MB limit</p>
             </div>
           </div>
 
@@ -474,7 +472,7 @@ function FAQsSection() {
 
   const FAQS = [
     { q: 'Is LOANLY an EMI calculator?', a: 'No. It is a loan intelligence platform — it scans a loan offer and shows true cost, hidden charges, affordability, scenario impact, and a plain-language recommendation.' },
-    { q: 'What changed with the RBI repo hike to 6.00%?', a: 'On 4 December 2026 the RBI raised the repo rate to 6.00%. Floating-rate loans may see silent tenure extension at reset — keeping EMI the same while the loan term grows, adding lifetime interest.' },
+    { q: 'What can a rate reset change?', a: 'A rate reset can affect the interest rate, EMI, tenure, or more than one of these. Compare your lender’s notice with the updated repayment schedule and ask which options apply to your offer.' },
     { q: 'Are there foreclosure charges on floating-rate loans?', a: 'No. Under RBI Pre-payment Charges Directions 2025 (effective 1 Jan 2026), floating-rate individual non-business loans carry 0% foreclosure/prepayment charges with zero lock-in. Fixed loans may charge only if disclosed in the KFS.' },
     { q: 'Are the bank rates real?', a: 'Researched categories (home, personal, car, education, gold) show indicative benchmarks with [H]/[M]/[L] confidence tags. Five categories are unverified and marked "Data not available". Fictional lenders (Apex Bank, Nova Finance, Urban Credit) are used only in demos.' },
     { q: 'Is my document data stored?', a: 'No. PDF extraction runs locally in the browser via PDF.js. No document text is retained or transmitted unless you explicitly save it.' },
@@ -506,54 +504,55 @@ function FAQsSection() {
 // ─── Landing Page ─────────────────────────────────────────────────────────────
 
 export function LandingPage() {
-  const navigate = useNavigate();
-  const { dispatch } = useAppStore();
-
-  const handleDemo = () => {
-    dispatch({ type: 'SET_DEMO_MODE', demo: true });
-    navigate('/analyze');
-  };
-
-  const handleCompare = () => navigate('/compare');
-
   return (
     <div style={{ background: 'var(--color-paper)', minHeight: '100vh' }}>
       {/* ─── Hero ─────────────────────────────────────────────── */} 
-      <section id="product" style={{ paddingTop: 100, paddingBottom: 80 }}>
+      <section id="product" style={{ paddingTop: 76, paddingBottom: 72 }}>
         <div style={{ maxWidth: 1080, margin: '0 auto', padding: '0 24px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 80 }}>
-            <LoanlyLogo size="md" />
-            <div style={{ display: 'flex', gap: 10 }}>
-              <button className="btn-ink" onClick={handleCompare}>Compare Loans →</button>
-              <button className="label-xs" style={{ background: 'none', border: '1px solid var(--color-hairline)', padding: '12px 18px', borderRadius: 'var(--radius-sm)', cursor: 'pointer', color: 'var(--color-charcoal)' }} onClick={handleDemo}>Analyze My Loan →</button>
-            </div>
-          </div>
-
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
             <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}>
-              <div style={{ display: 'inline-block', marginBottom: 20 }}>
-                <span className="label-xs-signal">AI LOAN INTELLIGENCE</span>
+              <div style={{ display: 'inline-block', marginBottom: 18 }}>
+                <span className="label-xs-signal">INDEPENDENT OFFER CHECK</span>
               </div>
-              <h1 style={{ fontFamily: 'Fraunces, serif', fontSize: 'clamp(40px, 6vw, 72px)', fontWeight: 600, lineHeight: 1.05, letterSpacing: '-0.02em', color: 'var(--color-ink)', marginBottom: 24 }}>
-                Your EMI is only half the story.
+              <h1 style={{ fontFamily: 'Fraunces, serif', fontSize: 'clamp(40px, 6vw, 72px)', fontWeight: 600, lineHeight: 1.05, letterSpacing: '-0.02em', color: 'var(--color-ink)', marginBottom: 22 }}>
+                Bring us the offer you already have.
               </h1>
-              <p style={{ fontSize: 16, lineHeight: 1.7, color: 'var(--color-charcoal)', marginBottom: 36, maxWidth: 440 }}>
-                LOANLY scans a loan the way a radiologist scans a body — surfacing the true cost, the hidden charges, and whether it actually fits your finances.
+              <p style={{ fontSize: 16, lineHeight: 1.7, color: 'var(--color-charcoal)', marginBottom: 28, maxWidth: 470 }}>
+                We’ll show the math, the evidence, what’s uncertain, and what to ask next — before you commit.
               </p>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
-                <button className="btn-ink" onClick={() => navigate('/analyze')}>Analyze My Loan →</button>
-                <a href="#how-it-works" style={{ fontFamily: 'Public Sans', fontSize: 13, fontWeight: 500, color: 'var(--color-charcoal)', textDecoration: 'underline', textUnderlineOffset: 3 }}>See How It Works</a>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+                <Link className="btn-ink" to="/xray">Inspect my offer →</Link>
+                <Link className="btn-paper" to="/compare">Compare sample offers</Link>
               </div>
+              <p className="label-xs" style={{ marginTop: 22, fontSize: 10 }}>Your document first · transparent calculations · you stay in control</p>
             </motion.div>
 
             <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.7, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}>
-              <div style={{ background: 'var(--color-paper-dim)', border: '1px solid var(--color-hairline)', borderRadius: 'var(--radius-sm)', padding: '32px 24px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-                  <span className="label-xs">INTERACTIVE DIAGNOSTIC</span>
-                  <span className="stamp">✓ Live</span>
+              <div className="film-inset" style={{ borderRadius: 'var(--radius-film)', padding: '26px 28px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 22 }}>
+                  <span className="film-label">LOAN X-RAY / SAMPLE READOUT</span>
+                  <span className="stamp stamp-signal">FICTIONAL SAMPLE</span>
                 </div>
-                <LoanLoupe slotA={{ label: 'Apex Bank', emi: BREAKDOWN_A.emi, breakdown: BREAKDOWN_A }} slotB={{ label: 'Nova Finance', emi: BREAKDOWN_B.emi, breakdown: BREAKDOWN_B }} loupeDiameter={160} />
-                <p style={{ fontFamily: 'IBM Plex Mono', fontSize: 11, color: 'var(--color-charcoal)', textAlign: 'center', marginTop: 16 }}>₹5,00,000 principal · 36 mo vs 48 mo</p>
+                <h2 style={{ fontFamily: 'Fraunces, serif', fontSize: 'clamp(21px, 3vw, 28px)', fontWeight: 600, lineHeight: 1.2, margin: '0 0 22px', color: 'var(--color-paper)' }}>One offer. Three layers of clarity.</h2>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, paddingBottom: 18, borderBottom: '1px solid var(--color-film-line)' }}>
+                  <div>
+                    <p className="film-label" style={{ marginBottom: 5 }}>FROM SAMPLE TERMS</p>
+                    <p className="film-value" style={{ fontSize: 14 }}>₹{LOAN_A_INPUT.principal.toLocaleString('en-IN')}</p>
+                  </div>
+                  <div>
+                    <p className="film-label" style={{ marginBottom: 5 }}>RATE / TENURE</p>
+                    <p className="film-value" style={{ fontSize: 14 }}>{LOAN_A_INPUT.annualRate}% · {LOAN_A_INPUT.tenureMonths} mo</p>
+                  </div>
+                </div>
+                <div style={{ paddingTop: 18 }}>
+                  <p className="film-label" style={{ marginBottom: 12 }}>RECALCULATED BY LOANLY</p>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 14 }}>
+                    <div><p className="film-label" style={{ marginBottom: 4 }}>MONTHLY EMI</p><p className="film-value-signal" style={{ margin: 0 }}>₹{BREAKDOWN_A.emi.toLocaleString('en-IN')}</p></div>
+                    <div><p className="film-label" style={{ marginBottom: 4 }}>EFFECTIVE APR</p><p className="film-value" style={{ margin: 0 }}>{BREAKDOWN_A.effectiveAprPct.toFixed(2)}%</p></div>
+                    <div><p className="film-label" style={{ marginBottom: 4 }}>UPFRONT FEES</p><p className="film-value" style={{ margin: 0 }}>₹{(BREAKDOWN_A.processingFee + BREAKDOWN_A.gst).toLocaleString('en-IN')}</p></div>
+                  </div>
+                </div>
+                <p style={{ fontSize: 11, color: 'rgba(247,244,236,0.68)', margin: '20px 0 0', lineHeight: 1.5 }}>Illustration only — not a real lender offer or market quote.</p>
               </div>
             </motion.div>
           </div>
@@ -561,7 +560,7 @@ export function LandingPage() {
       </section>
 
       {/* ─── RBI Rate-Reset Banner ────────────────────────────── */}
-      <RBIBanner />
+      <OfferCheckRail />
 
       {/* ─── Problem Section ──────────────────────────────────── */}
       <ProblemSection />

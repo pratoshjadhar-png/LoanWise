@@ -4,8 +4,8 @@
  */
 
 import { useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Menu, X, ShieldCheck } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
+import { Menu, X } from 'lucide-react';
 import { LoanlyLogo } from './LoanlyLogo';
 import { useAppStore } from '../../store/appStore';
 
@@ -20,7 +20,6 @@ const PRIMARY_LINKS = [
 ];
 
 export function NavBar() {
-  const navigate = useNavigate();
   const location = useLocation();
   const { state, dispatch } = useAppStore();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -66,7 +65,7 @@ export function NavBar() {
             <LoanlyLogo size="sm" />
           </Link>
           <span
-            className="hidden xl:inline-flex items-center gap-1"
+            className="hidden xl:inline-flex items-center"
             style={{
               fontFamily: 'IBM Plex Mono',
               fontSize: 10,
@@ -75,8 +74,7 @@ export function NavBar() {
               paddingLeft: 10,
             }}
           >
-            <ShieldCheck size={12} color="var(--color-teal)" aria-hidden="true" />
-            RBI REPO 6.00% • DEC 2026
+            DOCUMENT-LED LOAN CHECK
           </span>
         </div>
 
@@ -144,14 +142,13 @@ export function NavBar() {
             AI Advisor
           </button>
 
-          <button
-            type="button"
+          <Link
+            to="/xray"
             className="hidden sm:inline-flex btn-ink"
             style={{ minHeight: 34, padding: '5px 12px', fontSize: 12 }}
-            onClick={() => navigate('/analyze')}
           >
-            Analyze Loan →
-          </button>
+            Inspect offer →
+          </Link>
 
           {/* Mobile Drawer Trigger */}
           <button

@@ -59,12 +59,12 @@
 - The homepage’s primary action is a React Router link to `/xray` labeled “Inspect my offer”.
 - The global primary action also navigates to `/xray`; `/analyze` stays available as “Guided analysis”.
 
-- [ ] **Step 1: Write a failing server-rendered component test** that mounts `LandingPage` and `NavBar` inside `AppProvider` and `MemoryRouter`, then asserts the offer-first hero, both primary `/xray` links (homepage and global navigation), and visible fictional-sample labeling.
-- [ ] **Step 2: Run** `npm test -- tests/offerFirstLanding.test.tsx`; expected: FAIL because the current hero CTA is profile-first and does not expose the new offer-first copy.
-- [ ] **Step 3: Implement** the offer-first hero, remove the landing page’s duplicate logo/action bar already provided by `NavBar`, use a compact fictional sample readout, and keep comparison/guided analysis secondary. Mark the existing fictional comparison as a fictional illustration and make its cost CTA route to `/xray`.
-- [ ] **Step 4: Update** the global primary navigation CTA to “Inspect offer” → `/xray`; retain the guided route in mobile navigation.
-- [ ] **Step 5: Run** `npm test -- tests/offerFirstLanding.test.tsx`; expected: PASS.
-- [ ] **Step 6: Commit** as `feat: make offer inspection the primary LOANLY journey`.
+- [x] **Step 1: Write a failing server-rendered component test** that mounts `LandingPage` and `NavBar` inside `AppProvider` and `MemoryRouter`, then asserts the offer-first hero, both primary `/xray` links (homepage and global navigation), and visible fictional-sample labeling.
+- [x] **Step 2: Run** `npm test -- tests/offerFirstLanding.test.tsx`; expected: FAIL because the current hero CTA is profile-first and does not expose the new offer-first copy.
+- [x] **Step 3: Implement** the offer-first hero, remove the landing page’s duplicate logo/action bar already provided by `NavBar`, use a compact fictional sample readout, and keep comparison/guided analysis secondary. Replace the date-bound homepage repo banner and nav pill with an evergreen offer-check rail, mark the existing fictional comparison as an illustration, and route its cost CTA to `/xray`.
+- [x] **Step 4: Update** the global primary navigation CTA to “Inspect offer” → `/xray`; retain the guided route in mobile navigation.
+- [x] **Step 5: Run** `npm test -- tests/offerFirstLanding.test.tsx`; expected: PASS.
+- [x] **Step 6: Commit** as `feat: make offer inspection the primary LOANLY journey`.
 
 ### Task 3: Clarify and harden the X-Ray upload/report UI
 

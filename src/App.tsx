@@ -7,6 +7,7 @@ import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AppProvider } from './store/appStore';
 import { NavBar } from './components/ui/NavBar';
+import { AIAdvisor } from './components/advisor/AIAdvisor';
 
 const LandingPage = lazy(() => import('./pages/LandingPage').then(m => ({ default: m.LandingPage })));
 const DashboardPage = lazy(() => import('./pages/DashboardPage').then(m => ({ default: m.DashboardPage })));
@@ -26,6 +27,7 @@ export function App() {
     <AppProvider>
       <BrowserRouter>
         <NavBar />
+        <AIAdvisor />
         <Suspense fallback={<div style={{ padding: 100, textAlign: 'center', fontFamily: 'IBM Plex Mono' }}>Loading LOANLY Intelligence Platform...</div>}>
           <Routes>
             <Route path="/" element={<LandingPage />} />
